@@ -1,5 +1,8 @@
 /target/
 rustnood_events.jsonl
+rustnood.db
+rustnood.db-wal
+rustnood.db-shm
 *.log
 .DS_Store
 Thumbs.db

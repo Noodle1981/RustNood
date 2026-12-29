@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "Guardián de red pasivo y analizador de tráfico en tiempo real con UI estilo Administrador de tareas"
 license = "MIT"
+exclude = ["qa/", ".agents/", "skills-lock.json", "reglas.md"]
 
 [dependencies]
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
@@ -20,9 +21,12 @@ surge-ping = "0.9"
 sha2 = "0.10"
 hex = "0.4"
 ureq = { version = "3", default-features = false, features = ["native-tls", "json"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+dns-lookup = "2.0"
 
 [target.'cfg(windows)'.dependencies]
 ipconfig = "0.3"
+winreg = "0.55"
 
 [profile.release]
 opt-level = "s"

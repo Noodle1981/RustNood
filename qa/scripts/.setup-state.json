@@ -1,0 +1,16 @@
+{
+  "fecha": "2026-12-29T23:13:28.242Z",
+  "skills": {
+    ".agents": [
+      "rusqlite-guide",
+      "rust-best-practices",
+      "sqlite-best-practices"
+    ]
+  },
+  "dotDirs": [
+    ".agents",
+    ".git"
+  ],
+  "lockExistia": true,
+  "lockContenido": "{\n  \"version\": 1,\n  \"skills\": {\n    \"rusqlite-guide\": {\n      \"source\": \"daiki48/dotfiles\",\n      \"sourceType\": \"github\",\n      \"skillPath\": \".claude/skills/rusqlite-guide/SKILL.md\",\n      \"computedHash\": \"7104906f7254f628bccc9e8a3e964986181181b7295ec5dbcfa8491761933d06\"\n    },\n    \"rust-best-practices\": {\n      \"source\": \"apollographql/skills\",\n      \"sourceType\": \"github\",\n      \"skillPath\": \"skills/rust-best-practices/SKILL.md\",\n      \"computedHash\": \"5f050929b5b62c8c847b75955d7d773be9dc649d03778e6e94cd8db1101fb674\"\n    },\n    \"sql-optimization-patterns\": {\n      \"source\": \"wshobson/agents\",\n      \"sourceType\": \"github\",\n      \"skillPath\": \"plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md\",\n      \"computedHash\": \"0fb8c54632733ed604aa229718563f73fe5c65bbdbafb9da44cb084a094b5d15\"\n    },\n    \"sqlite-best-practices\": {\n      \"source\": \"erayack/sqlite-best-practices\",\n      \"sourceType\": \"github\",\n      \"skillPath\": \"SKILL.md\",\n      \"computedHash\": \"3bddf7da812a16f4848c5eee94c3e8c3ae04658a086b41f82cb430bcbf6065c1\"\n    },\n    \"supabase-postgres-best-practices\": {\n      \"source\": \"supabase/agent-skills\",\n      \"sourceType\": \"github\",\n      \"skillPath\": \"skills/supabase-postgres-best-practices/SKILL.md\",\n      \"computedHash\": \"128fac78002d916c8ca908245d398e634f540d8bcf20915b2b2359aeb18eba59\"\n    }\n  }\n}\n"
+}

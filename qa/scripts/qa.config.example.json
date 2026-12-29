@@ -1,0 +1,41 @@
+{
+  "proyecto": "NombreDelProyecto",
+  "institucion": "Gobierno de San Juan — Ministerio de Educación",
+  "area": "Área de Sistemas",
+  "logo": "qa/logoMinisterio.png",
+  "stack": {
+    "backend": "(por confirmar)",
+    "frontend": "(por confirmar)",
+    "baseDeDatos": "(por confirmar)",
+    "api": "(por confirmar)"
+  },
+  "excluirGlobal": ["node_modules", "dist", "build", "bin", "obj", ".git", "vendor", "storage", "bootstrap", ".next", ".nuxt", "coverage", "Migrations", "migrations", "__pycache__", "qa", "qa-plantilla"],
+  "categorias": [
+    {
+      "id": "vistas",
+      "nombre": "Vistas frontend",
+      "checklist": "03-frontend.md",
+      "rutas": ["frontend/src/pages"],
+      "extensiones": [".tsx", ".jsx"],
+      "patronArchivo": null,
+      "umbralAdvertencia": 500,
+      "umbralCritico": 800,
+      "patronesAccesoDatos": [],
+      "accion": "Extraer subcomponentes (partials) a components/ o lógica a hooks"
+    },
+    {
+      "id": "controladores",
+      "nombre": "Controladores backend",
+      "checklist": "02-backend.md",
+      "rutas": ["backend/src/controllers"],
+      "extensiones": [".ts", ".js"],
+      "patronArchivo": null,
+      "umbralAdvertencia": 200,
+      "umbralCritico": 300,
+      "patronesAccesoDatos": ["prisma\\.", "knex\\(", "DbContext"],
+      "accion": "Mover lógica a servicios / casos de uso; el controlador solo adapta HTTP"
+    }
+  ],
+  "documentacion": ["README.md", "docs"],
+  "codigo": ["backend", "frontend"]
+}

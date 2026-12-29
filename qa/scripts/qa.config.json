@@ -1,0 +1,66 @@
+{
+  "proyecto": "RustNood",
+  "institucion": "Gobierno de San Juan — Ministerio de Educación",
+  "area": "Área de Sistemas",
+  "logo": "qa/logoMinisterio.png",
+  "stack": {
+    "backend": "Rust 1.101 (Edition 2021) + Tokio 1 + netstat2 + sysinfo + surge-ping + winreg",
+    "frontend": "egui 0.38 / eframe 0.38 (UI nativa estilo Administrador de tareas Windows 11)",
+    "baseDeDatos": "SQLite embebido (rusqlite 0.32 bundled, WAL + STRICT) + JSONL (agent_bridge)",
+    "api": "Integraciones salientes opt-in (ipwho.is / ipapi.co vía ureq) + contrato JSONL"
+  },
+  "excluirGlobal": [
+    "target",
+    "node_modules",
+    "dist",
+    "build",
+    "bin",
+    "obj",
+    ".git",
+    ".agents",
+    "vendor",
+    "coverage",
+    "qa",
+    "qa-plantilla"
+  ],
+  "categorias": [
+    {
+      "id": "vistas",
+      "nombre": "Vistas y componentes UI (egui)",
+      "checklist": "03-frontend-egui.md",
+      "rutas": ["src/ui"],
+      "extensiones": [".rs"],
+      "patronArchivo": null,
+      "umbralAdvertencia": 450,
+      "umbralCritico": 700,
+      "patronesAccesoDatos": ["rusqlite", "Connection::", "SELECT ", "INSERT ", "UPDATE "],
+      "accion": "Extraer pestañas y widgets complejos en submódulos dentro de src/ui/ (ej. processes_view.rs, performance_view.rs)"
+    },
+    {
+      "id": "motor",
+      "nombre": "Motor, Monitores y Guardián (Rust)",
+      "checklist": "02-backend-rust.md",
+      "rutas": ["src/monitor", "src/guardian", "src/agent_bridge", "src/core", "src/main.rs"],
+      "extensiones": [".rs"],
+      "patronArchivo": null,
+      "umbralAdvertencia": 350,
+      "umbralCritico": 550,
+      "patronesAccesoDatos": ["SELECT ", "INSERT ", "UPDATE ", "DELETE FROM"],
+      "accion": "Separar orquestación del loop principal y mantener todo el SQL encapsulado en src/storage/db.rs"
+    },
+    {
+      "id": "storage",
+      "nombre": "Capa de Persistencia SQLite",
+      "checklist": "04-base-de-datos-sqlite.md",
+      "rutas": ["src/storage"],
+      "extensiones": [".rs"],
+      "patronArchivo": null,
+      "umbralAdvertencia": 400,
+      "umbralCritico": 650,
+      "patronesAccesoDatos": [],
+      "accion": "Dividir repositorios por entidad (devices_repo.rs, events_repo.rs, settings_repo.rs) si supera umbral"
+    }
+  ],
+  "documentacion": ["README.md", "reglas.md"],
+  "codigo": ["src"]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "qa-sistema",
+  "version": "2.0.0",
+  "description": "Sistema de Aseguramiento de Calidad: Gate 1 (Caja Blanca) + Gate 2 (NFR / Caja Negra) y Auditoría Pre-Deploy",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "qa:nueva-pasada": "node scripts/nueva-pasada.js",
+    "qa:nueva-pasada:blanca": "node scripts/nueva-pasada.js --gate=blanca",
+    "qa:nueva-pasada:nfr": "node scripts/nueva-pasada.js --gate=nfr",
+    "qa:reset": "node scripts/nueva-pasada.js --reset-total",
+    "qa:tarjetas": "node scripts/generar-tarjetas-checklists.js",
+    "qa:analizar": "node scripts/analizar-complejidad.js",
+    "qa:actualizar": "node scripts/analizar-complejidad.js && node scripts/generar-tarjetas-checklists.js --sin-metricas",
+    "qa:semaforo": "node scripts/semaforo.js",
+    "qa:pruebas": "node scripts/correr-pruebas.js",
+    "qa:feedback": "node scripts/generar-informe-feedback.js",
+    "qa:deploy": "node scripts/generar-informe-deploy.js",
+    "qa:verificar": "node scripts/setup-helper.js verificar"
+  }
+}

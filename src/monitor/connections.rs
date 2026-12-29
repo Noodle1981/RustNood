@@ -1,7 +1,8 @@
-use crate::core::models::{ActiveConnection, ExposureKind};
+use crate::core::models::{ActiveConnection, ConnDirection, ExposureKind};
+use crate::guardian::ports_db::RiskLevel;
 use netstat2::{get_sockets_info, AddressFamilyFlags, ProtocolFlags, ProtocolSocketInfo, TcpState};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::net::IpAddr;
@@ -53,6 +54,16 @@ impl ConnectionMonitor {
             return Vec::new();
         };
 
+        // 1ra pasada: recolectar puertos TCP en escucha local para distinguir tráfico Entrante vs Saliente.
+        let mut listening_tcp_ports: HashSet<u16> = HashSet::new();
+        for sock in &sockets {
+            if let ProtocolSocketInfo::Tcp(tcp) = &sock.protocol_socket_info {
+                if tcp.state == TcpState::Listen {
+                    listening_tcp_ports.insert(tcp.local_port);
+                }
+            }
+        }
+
         let mut results = Vec::with_capacity(sockets.len());
 
         for sock in sockets {
@@ -62,6 +73,14 @@ impl ConnectionMonitor {
             match sock.protocol_socket_info {
                 ProtocolSocketInfo::Tcp(tcp) => {
                     let exposure = classify_tcp_exposure(tcp.local_addr, tcp.remote_addr, tcp.state);
+                    let direction = classify_tcp_direction(
+                        tcp.local_addr,
+                        tcp.local_port,
+                        tcp.remote_addr,
+                        tcp.remote_port,
+                        tcp.state,
+                        &listening_tcp_ports,
+                    );
                     let state_str = format!("{:?}", tcp.state).to_uppercase();
                     results.push(ActiveConnection {
                         protocol: "TCP".to_string(),
@@ -75,12 +94,25 @@ impl ConnectionMonitor {
                         process_path,
                         process_sha256: None,
                         exposure,
+                        direction,
+                        service_name: String::new(),
+                        risk_level: RiskLevel::Info,
+                        port_advice: String::new(),
+                        firewall_protected: false,
+                        remote_domain: None,
+                        remote_country: None,
+                        remote_org: None,
                         is_new_process: false,
                         is_trusted: false,
                     });
                 }
                 ProtocolSocketInfo::Udp(udp) => {
                     let exposure = classify_udp_exposure(udp.local_addr);
+                    let direction = if udp.local_addr.is_loopback() {
+                        ConnDirection::Loopback
+                    } else {
+                        ConnDirection::Listening
+                    };
                     results.push(ActiveConnection {
                         protocol: "UDP".to_string(),
                         local_addr: udp.local_addr.to_string(),
@@ -93,6 +125,14 @@ impl ConnectionMonitor {
                         process_path,
                         process_sha256: None,
                         exposure,
+                        direction,
+                        service_name: String::new(),
+                        risk_level: RiskLevel::Info,
+                        port_advice: String::new(),
+                        firewall_protected: false,
+                        remote_domain: None,
+                        remote_country: None,
+                        remote_org: None,
                         is_new_process: false,
                         is_trusted: false,
                     });
@@ -100,16 +140,16 @@ impl ConnectionMonitor {
             }
         }
 
-        // Orden consistente: primero expuestos, luego externos, luego locales.
+        // Orden consistente: primero entrantes/salientes activas, luego escuchando, luego loopback.
         results.sort_by(|a, b| {
-            let rank = |e: ExposureKind| match e {
-                ExposureKind::ExposedAllInterfaces => 0,
-                ExposureKind::ExternalOutbound => 1,
-                ExposureKind::ExternalInbound => 2,
-                ExposureKind::LocalOnly => 3,
+            let dir_rank = |d: ConnDirection| match d {
+                ConnDirection::Inbound => 0,
+                ConnDirection::Outbound => 1,
+                ConnDirection::Listening => 2,
+                ConnDirection::Loopback => 3,
             };
-            rank(a.exposure)
-                .cmp(&rank(b.exposure))
+            dir_rank(a.direction)
+                .cmp(&dir_rank(b.direction))
                 .then_with(|| a.process_name.to_lowercase().cmp(&b.process_name.to_lowercase()))
                 .then_with(|| a.local_port.cmp(&b.local_port))
         });
@@ -156,7 +196,37 @@ impl ConnectionMonitor {
     }
 }
 
-pub fn classify_tcp_exposure(local_addr: IpAddr, remote_addr: IpAddr, state: TcpState) -> ExposureKind {
+pub fn classify_tcp_direction(
+    local_addr: IpAddr,
+    local_port: u16,
+    remote_addr: IpAddr,
+    remote_port: u16,
+    state: TcpState,
+    listening_tcp_ports: &HashSet<u16>,
+) -> ConnDirection {
+    if state == TcpState::Listen {
+        if local_addr.is_loopback() {
+            return ConnDirection::Loopback;
+        }
+        return ConnDirection::Listening;
+    }
+    if remote_addr.is_loopback() || remote_addr.is_unspecified() {
+        return ConnDirection::Loopback;
+    }
+    if listening_tcp_ports.contains(&local_port)
+        || (local_port < 49152 && remote_port >= 49152)
+    {
+        ConnDirection::Inbound
+    } else {
+        ConnDirection::Outbound
+    }
+}
+
+pub fn classify_tcp_exposure(
+    local_addr: IpAddr,
+    remote_addr: IpAddr,
+    state: TcpState,
+) -> ExposureKind {
     if state == TcpState::Listen {
         if local_addr.is_loopback() {
             ExposureKind::LocalOnly
@@ -195,4 +265,38 @@ fn compute_file_sha256(path: &Path) -> Option<String> {
         hasher.update(&buf[..n]);
     }
     Some(hex::encode(hasher.finalize()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classifies_inbound_outbound_and_listening() {
+        let mut listening = HashSet::new();
+        listening.insert(8080);
+
+        let local: IpAddr = "192.168.1.10".parse().unwrap();
+        let remote: IpAddr = "142.250.79.14".parse().unwrap();
+
+        assert_eq!(
+            classify_tcp_direction(local, 54000, remote, 443, TcpState::Established, &listening),
+            ConnDirection::Outbound
+        );
+        assert_eq!(
+            classify_tcp_direction(local, 8080, remote, 51234, TcpState::Established, &listening),
+            ConnDirection::Inbound
+        );
+        assert_eq!(
+            classify_tcp_direction(
+                "0.0.0.0".parse().unwrap(),
+                8080,
+                "0.0.0.0".parse().unwrap(),
+                0,
+                TcpState::Listen,
+                &listening
+            ),
+            ConnDirection::Listening
+        );
+    }
 }

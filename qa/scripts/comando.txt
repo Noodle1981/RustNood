@@ -1,0 +1,69 @@
+================================================================================
+GUÍA RÁPIDA DE COMANDOS — QA (2 COMPUERTAS) Y AUDITORÍA EJECUTIVA (A4 / PDF)
+Gate 1: Caja Blanca (técnico)  ·  Gate 2: NFR / Caja Negra (comportamiento)
+================================================================================
+
+0. SETUP INICIAL EN UN PROYECTO NUEVO (solo la primera vez):
+--------------------------------------------------------------------------------
+- Abrir el asistente de IA en la raíz del repositorio y pasarle:
+  "Ejecutá el setup de QA siguiendo qa/SETUP.md"
+
+
+1. NUEVA PASADA (RESET TOTAL POR DEFECTO) — ambas compuertas:
+--------------------------------------------------------------------------------
+node qa/scripts/nueva-pasada.js
+node qa/scripts/nueva-pasada.js --gate=blanca      (solo Gate 1)
+node qa/scripts/nueva-pasada.js --gate=nfr         (solo Gate 2)
+node qa/scripts/nueva-pasada.js --conservar        (NO destilda; solo resume y regenera)
+
+* Qué hace:
+  - Gate 1: ejecuta el escáner de complejidad y destilda qa/caja-blanca/checklists/*.md.
+  - Gate 2: destilda qa/nfr-caja-negra/checklists/*.md y limpia Evidencia/Estado.
+  - Regenera las Tarjetas Maestras HTML y el semáforo combinado.
+
+
+2. ESCANEO RÁPIDO DE COMPLEJIDAD Y ARQUITECTURA (Gate 1):
+--------------------------------------------------------------------------------
+node qa/scripts/analizar-complejidad.js
+* Salidas: qa/informes/metricas-complejidad.json y qa/informes/RANKING_COMPLEJIDAD.md
+
+
+3. TARJETAS MAESTRAS DE CHECKLISTS (equipo y autoridades):
+--------------------------------------------------------------------------------
+node qa/scripts/generar-tarjetas-checklists.js              (ambas)
+node qa/scripts/generar-tarjetas-checklists.js --gate=nfr   (solo Gate 2)
+* Salidas en qa/informes/generados/:
+  - TARJETA_MAESTRA_CAJA_BLANCA.html  (+ copia fechada)
+  - TARJETA_MAESTRA_NFR.html          (+ copia fechada)
+* Gate 2 muestra severidad, estado (Reportado/Bloqueado...) y marca los ítems
+  tildados SIN evidencia.
+* Ambas tarjetas incluyen el bloque desplegable con los hallazgos AUD-NNN
+  abiertos de su compuerta (leídos desde qa/deuda-tecnica/registro.md).
+
+
+4. PRUEBAS AUTOMATIZADAS Y EVIDENCIA (Gate 2):
+--------------------------------------------------------------------------------
+node qa/scripts/correr-pruebas.js
+* Ejecuta qa/nfr-caja-negra/pruebas-automatizadas/python (pytest) contra el
+  ENTORNO DE PRUEBAS y guarda JUnit XML + log en qa/nfr-caja-negra/evidencia/.
+* Un test omitido (skip) NO es evidencia.
+
+
+5. SEMÁFORO COMBINADO GO / NO-GO:
+--------------------------------------------------------------------------------
+node qa/scripts/semaforo.js            (agregar --estricto para código de salida 1 si no es GO)
+* Salida: qa/informes/generados/SEMAFORO_PRE_DEPLOY.md (detalle) y qa/README.md (punto de entrada:
+  veredicto + índice de aplicabilidad; N/A por proyecto o por qa/alcance-release.md)
+
+
+6. INFORMES EJECUTIVOS:
+--------------------------------------------------------------------------------
+node qa/scripts/generar-informe-feedback.js    (último .md de qa/pedidos/, o ruta explícita)
+node qa/scripts/generar-informe-deploy.js      (último .md de qa/informes/, o ruta explícita)
+
+
+7. VISUALIZAR E IMPRIMIR / EXPORTAR A PDF:
+--------------------------------------------------------------------------------
+- Abrir los .html generados con doble clic. Son portables y autocontenidos.
+- Imprimir o guardar como PDF: botón "Imprimir / Guardar en PDF" o Ctrl + P (A4).
+================================================================================

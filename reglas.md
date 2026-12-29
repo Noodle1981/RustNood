@@ -532,3 +532,14 @@ Actúa como un Arquitecto de Software Senior en Rust especializado en redes y se
   - Parsear las líneas que contengan `DROP` en dirección `RECEIVE` (paquetes entrantes bloqueados), extrayendo fecha/hora, IP origen, puerto destino y protocolo.
   - Mostrar en un panel o tarjeta de `"Ataques / Escaneos Frenados por el Firewall"` los últimos intentos bloqueados.
   - Si el archivo de log no existe o no tiene permisos de lectura, mostrar un mensaje amigable explicando cómo habilitar el registro de paquetes descartados en Windows (`netsh advfirewall set allprofiles logging droppedconnections enable`) sin romper ni bloquear la aplicación.
+
+
+agregar escaneo de redes, como algo de ipscan, osea una seccion para eso, y que dibujo las ip, los dipositivos (si se pueden distingir, tipo de equipo y nombre de equipo) con su ip, ver conexiones router, incluyendo el ISP. en la cual pueda registrarlos, para monitorear accesos conocidos
+
+
+
+necesito en los procesos unificar por nombres, y cuando necesite ver el detalles que se despliege para que no se haga tan larga la lista
+
+
+no necesitamos una db para guardar nombres, registrar elementos, ect?
+

@@ -4,6 +4,13 @@ use serde::Deserialize;
 use std::time::{Duration, Instant};
 use sysinfo::{Networks, System};
 
+#[derive(Clone, Debug)]
+pub struct PublicIspInfo {
+    pub ip: String,
+    pub isp: String,
+    pub location: Option<String>,
+}
+
 pub struct NetworkMonitor {
     networks: Networks,
     last_sample_at: Instant,
@@ -16,6 +23,8 @@ pub struct NetworkMonitor {
     cached_speed_mbps: Option<u64>,
     pub public_isp: Option<String>,
     pub public_ip: Option<String>,
+    pub public_location: Option<String>,
+    pub public_isp_error: Option<String>,
     prev_total_rx: u64,
     prev_total_tx: u64,
     initialized_counters: bool,
@@ -37,12 +46,22 @@ impl NetworkMonitor {
             cached_speed_mbps: None,
             public_isp: None,
             public_ip: None,
+            public_location: None,
+            public_isp_error: None,
             prev_total_rx: rx,
             prev_total_tx: tx,
             initialized_counters: true,
         };
         mon.refresh_interface_metadata();
         mon
+    }
+
+    pub fn local_ip(&self) -> &str {
+        &self.cached_local_ip
+    }
+
+    pub fn gateway_ip(&self) -> &str {
+        &self.cached_gateway_ip
     }
 
     pub fn sample(&mut self, latency_ms: Option<f64>, latency_method: String) -> NetworkHealth {
@@ -91,6 +110,8 @@ impl NetworkMonitor {
             dns_servers: self.cached_dns.clone(),
             public_isp: self.public_isp.clone(),
             public_ip: self.public_ip.clone(),
+            public_location: self.public_location.clone(),
+            public_isp_error: self.public_isp_error.clone(),
             download_bps,
             upload_bps,
             latency_ms,
@@ -155,7 +176,6 @@ fn read_system_dns(active_name: &str) -> Vec<String> {
         return Vec::new();
     };
     let active_lower = active_name.to_lowercase();
-    // Priorizar el adaptador coincidente y con DNS configurado.
     if let Some(ad) = adapters.iter().find(|a| {
         !a.dns_servers().is_empty()
             && (a.friendly_name().to_lowercase() == active_lower
@@ -163,7 +183,6 @@ fn read_system_dns(active_name: &str) -> Vec<String> {
     }) {
         return ad.dns_servers().iter().map(|ip| ip.to_string()).collect();
     }
-    // Fallback: primer adaptador activo (OperStatusUp) con servidores DNS.
     if let Some(ad) = adapters
         .iter()
         .find(|a| a.oper_status() == ipconfig::OperStatus::IfOperStatusUp && !a.dns_servers().is_empty())
@@ -192,28 +211,89 @@ fn read_system_dns(_active_name: &str) -> Vec<String> {
 }
 
 #[derive(Deserialize)]
-struct IpApiResponse {
-    ip: Option<String>,
+struct IpWhoIsConn {
+    isp: Option<String>,
     org: Option<String>,
 }
 
-/// Consulta externa OPT-IN para obtener IP pública e ISP.
-/// Nunca se llama cuando `strict_institutional_mode` está activado.
-pub fn fetch_public_isp_blocking() -> Result<(String, String), String> {
+#[derive(Deserialize)]
+struct IpWhoIsResponse {
+    success: Option<bool>,
+    ip: Option<String>,
+    city: Option<String>,
+    country_code: Option<String>,
+    connection: Option<IpWhoIsConn>,
+    message: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct IpApiResponse {
+    ip: Option<String>,
+    org: Option<String>,
+    city: Option<String>,
+    country_code: Option<String>,
+}
+
+/// Consulta externa OPT-IN para obtener IP pública, ISP y ciudad.
+/// Intenta primero `ipwho.is` y hace fallback a `ipapi.co`.
+pub fn fetch_public_isp_blocking() -> Result<PublicIspInfo, String> {
     let config = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(4)))
+        .timeout_global(Some(Duration::from_secs(5)))
         .build();
     let agent: ureq::Agent = config.into();
-    let body: IpApiResponse = agent
-        .get("https://ipapi.co/json/")
-        .header("User-Agent", "RustNood-MVP/0.1")
-        .call()
-        .map_err(|e| format!("Error de consulta ISP: {e}"))?
-        .body_mut()
-        .read_json()
-        .map_err(|e| format!("Respuesta JSON inválida: {e}"))?;
 
-    let ip = body.ip.unwrap_or_else(|| "Desconocida".to_string());
-    let org = body.org.unwrap_or_else(|| "Desconocido".to_string());
-    Ok((ip, org))
+    // 1. Primario: ipwho.is
+    let primary_err = match agent
+        .get("https://ipwho.is/")
+        .header("User-Agent", "RustNood/0.2")
+        .call()
+    {
+        Ok(mut resp) => match resp.body_mut().read_json::<IpWhoIsResponse>() {
+            Ok(body) if body.success.unwrap_or(true) => {
+                let ip = body.ip.unwrap_or_else(|| "Desconocida".to_string());
+                let isp = body
+                    .connection
+                    .as_ref()
+                    .and_then(|c| c.isp.clone().filter(|s| !s.is_empty()).or_else(|| c.org.clone()))
+                    .unwrap_or_else(|| "Desconocido".to_string());
+                let location = match (body.city, body.country_code) {
+                    (Some(c), Some(cc)) if !c.is_empty() => Some(format!("{c}, {cc}")),
+                    (_, Some(cc)) if !cc.is_empty() => Some(cc),
+                    _ => None,
+                };
+                return Ok(PublicIspInfo { ip, isp, location });
+            }
+            Ok(body) => body
+                .message
+                .unwrap_or_else(|| "ipwho.is devolvió error".to_string()),
+            Err(e) => format!("JSON inválido de ipwho.is: {e}"),
+        },
+        Err(e) => format!("Sin acceso a ipwho.is: {e}"),
+    };
+
+    // 2. Fallback: ipapi.co
+    match agent
+        .get("https://ipapi.co/json/")
+        .header("User-Agent", "RustNood/0.2")
+        .call()
+    {
+        Ok(mut resp) => match resp.body_mut().read_json::<IpApiResponse>() {
+            Ok(body) => {
+                let ip = body.ip.unwrap_or_else(|| "Desconocida".to_string());
+                let isp = body.org.unwrap_or_else(|| "Desconocido".to_string());
+                let location = match (body.city, body.country_code) {
+                    (Some(c), Some(cc)) if !c.is_empty() => Some(format!("{c}, {cc}")),
+                    (_, Some(cc)) if !cc.is_empty() => Some(cc),
+                    _ => None,
+                };
+                Ok(PublicIspInfo { ip, isp, location })
+            }
+            Err(e) => Err(format!(
+                "No se pudo consultar ISP (posible proxy/bloqueo): {primary_err} | fallback: {e}"
+            )),
+        },
+        Err(e) => Err(format!(
+            "No se pudo consultar ISP (posible proxy/red restringida): {primary_err} | fallback: {e}"
+        )),
+    }
 }

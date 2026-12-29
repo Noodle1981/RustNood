@@ -5,11 +5,13 @@ pub enum NavIcon {
     Hamburger,
     Processes,
     Performance,
+    Lan,
+    Firewall,
     Shield,
     Settings,
 }
 
-/// Dibuja iconos vectoriales nítidos estilo Windows 11 (1.5px stroke).
+/// Dibuja iconos vectoriales nítidos estilo Windows 11 (1.45px stroke).
 pub fn draw_nav_icon(painter: &Painter, rect: Rect, icon: NavIcon, color: Color32) {
     let c = rect.center();
     let s = Stroke::new(1.45, color);
@@ -49,6 +51,32 @@ pub fn draw_nav_icon(painter: &Painter, rect: Rect, icon: NavIcon, color: Color3
             ];
             painter.add(egui::Shape::line(pts, s));
         }
+        NavIcon::Lan => {
+            // Topología de red: nodo superior conectado a dos nodos inferiores
+            let top = Pos2::new(c.x, c.y - 5.2);
+            let left = Pos2::new(c.x - 5.5, c.y + 4.8);
+            let right = Pos2::new(c.x + 5.5, c.y + 4.8);
+            painter.line_segment([Pos2::new(top.x, top.y + 2.3), Pos2::new(c.x, c.y + 0.5)], s);
+            painter.line_segment([Pos2::new(left.x, c.y + 0.5), Pos2::new(right.x, c.y + 0.5)], s);
+            painter.line_segment([Pos2::new(left.x, c.y + 0.5), Pos2::new(left.x, left.y - 2.3)], s);
+            painter.line_segment([Pos2::new(right.x, c.y + 0.5), Pos2::new(right.x, right.y - 2.3)], s);
+            painter.circle_stroke(top, 2.3, s);
+            painter.circle_stroke(left, 2.3, s);
+            painter.circle_stroke(right, 2.3, s);
+        }
+        NavIcon::Firewall => {
+            // Muro cortafuegos estilizado (3 filas de ladrillos)
+            let wall = Rect::from_center_size(c, egui::vec2(15.0, 12.0));
+            painter.rect_stroke(wall, 1.5, s, StrokeKind::Inside);
+            let y1 = wall.top() + 4.0;
+            let y2 = wall.top() + 8.0;
+            painter.line_segment([Pos2::new(wall.left(), y1), Pos2::new(wall.right(), y1)], s);
+            painter.line_segment([Pos2::new(wall.left(), y2), Pos2::new(wall.right(), y2)], s);
+            painter.line_segment([Pos2::new(c.x, wall.top()), Pos2::new(c.x, y1)], s);
+            painter.line_segment([Pos2::new(c.x - 3.5, y1), Pos2::new(c.x - 3.5, y2)], s);
+            painter.line_segment([Pos2::new(c.x + 3.5, y1), Pos2::new(c.x + 3.5, y2)], s);
+            painter.line_segment([Pos2::new(c.x, y2), Pos2::new(c.x, wall.bottom())], s);
+        }
         NavIcon::Shield => {
             let top = c.y - r - 0.5;
             let bot = c.y + r + 0.5;
@@ -62,7 +90,6 @@ pub fn draw_nav_icon(painter: &Painter, rect: Rect, icon: NavIcon, color: Color3
                 Pos2::new(c.x, top),
             ];
             painter.add(egui::Shape::line(pts, s));
-            // Pequeño check interior
             painter.line_segment(
                 [Pos2::new(c.x - 2.6, c.y + 0.2), Pos2::new(c.x - 0.6, c.y + 2.2)],
                 s,

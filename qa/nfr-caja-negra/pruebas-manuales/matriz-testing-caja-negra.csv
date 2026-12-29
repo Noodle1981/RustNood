@@ -1,0 +1,6 @@
+﻿ID;Gate/Checklist;Modulo / Endpoint;Escenario;Precondiciones / Datos;Pasos a Ejecutar;Resultado Esperado;Resultado Obtenido;Estado (PASS/FAIL/BLOQ/REPORTADO);Severidad;Fecha;Tester;Evidencia (archivo/test/captura);Reportado a (responsable);Ref AUD/FB
+C-01;11-concurrencia;;Doble envio;;;;;PENDIENTE;Critica;;;;;
+I-01;12-integridad;;Rollback ante falla;;;;;PENDIENTE;Critica;;;;;
+N-01;13-negocio;;Valor borde / calculo;;;;;PENDIENTE;Alta;;;;;
+A-01;14-autorizacion;;IDOR entre usuarios;;;;;PENDIENTE;Critica;;;;;
+O-01;15-operacion;;Restore de backup;;;;;PENDIENTE;Critica;;;;;

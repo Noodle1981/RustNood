@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 #[derive(Clone, Debug)]
 pub struct AppConfig {
-    /// Cuando es true, no se realiza ninguna consulta HTTP externa (ej. ISP público).
+    /// Cuando es true, no se realiza ninguna consulta HTTP externa ni barrido activo LAN.
     pub strict_institutional_mode: bool,
     /// Intervalo de muestreo del monitor en milisegundos.
     pub poll_interval_ms: u64,
@@ -14,7 +14,9 @@ pub struct AppConfig {
     pub exfil_sustain_secs: u64,
     /// Archivo JSONL donde se persisten los eventos de seguridad.
     pub event_log_path: PathBuf,
-    /// Tiempo de enfriamiento para evitar alertas duplicadas (segundos).
+    /// Base de datos SQLite embebida (dispositivos LAN, whitelist, caché IP, configuración).
+    pub db_path: PathBuf,
+    /// Tiempo de enfriamiento para alertas globales (exfiltración).
     pub alert_cooldown_secs: u64,
 }
 
@@ -27,6 +29,7 @@ impl Default for AppConfig {
             exfil_threshold_kbps: 2048.0,
             exfil_sustain_secs: 10,
             event_log_path: PathBuf::from("rustnood_events.jsonl"),
+            db_path: PathBuf::from("rustnood.db"),
             alert_cooldown_secs: 60,
         }
     }

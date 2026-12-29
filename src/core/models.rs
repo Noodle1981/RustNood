@@ -1,4 +1,7 @@
 use crate::agent_bridge::schema::SecurityEvent;
+use crate::guardian::firewall_advisor::FirewallReport;
+use crate::guardian::ports_db::RiskLevel;
+use crate::storage::db::DeviceTrust;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
@@ -14,6 +17,8 @@ pub struct NetworkHealth {
     pub dns_servers: Vec<String>,
     pub public_isp: Option<String>,
     pub public_ip: Option<String>,
+    pub public_location: Option<String>,
+    pub public_isp_error: Option<String>,
     pub download_bps: f64,
     pub upload_bps: f64,
     pub latency_ms: Option<f64>,
@@ -45,6 +50,25 @@ impl ExposureKind {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ConnDirection {
+    Listening,
+    Inbound,
+    Outbound,
+    Loopback,
+}
+
+impl ConnDirection {
+    pub fn label(&self) -> &'static str {
+        match self {
+            ConnDirection::Listening => "ESCUCHANDO",
+            ConnDirection::Inbound => "⬅ ENTRANTE",
+            ConnDirection::Outbound => "➡ SALIENTE",
+            ConnDirection::Loopback => "LOCAL",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ActiveConnection {
     pub protocol: String,
@@ -58,12 +82,20 @@ pub struct ActiveConnection {
     pub process_path: Option<String>,
     pub process_sha256: Option<String>,
     pub exposure: ExposureKind,
+    pub direction: ConnDirection,
+    pub service_name: String,
+    pub risk_level: RiskLevel,
+    pub port_advice: String,
+    pub firewall_protected: bool,
+    pub remote_domain: Option<String>,
+    pub remote_country: Option<String>,
+    pub remote_org: Option<String>,
     pub is_new_process: bool,
     pub is_trusted: bool,
 }
 
 impl ActiveConnection {
-    /// Clave normalizada para whitelist de sesión (ruta si existe, si no nombre).
+    /// Clave normalizada para whitelist persistente (ruta si existe, si no nombre).
     pub fn process_key(&self) -> String {
         if let Some(path) = &self.process_path {
             if !path.is_empty() {
@@ -72,6 +104,121 @@ impl ActiveConnection {
         }
         self.process_name.to_lowercase()
     }
+
+    pub fn is_closed_state(&self) -> bool {
+        matches!(
+            self.state.as_str(),
+            "TIMEWAIT" | "TIME_WAIT" | "CLOSEWAIT" | "CLOSE_WAIT" | "FINWAIT1" | "FINWAIT2" | "CLOSED" | "CLOSING" | "LASTACK"
+        )
+    }
+
+    pub fn is_remote_public(&self) -> bool {
+        let Ok(ip) = self.remote_ip.parse::<std::net::IpAddr>() else {
+            return false;
+        };
+        !is_non_public_ip(ip)
+    }
+}
+
+pub fn is_non_public_ip(ip: std::net::IpAddr) -> bool {
+    match ip {
+        std::net::IpAddr::V4(v4) => {
+            v4.is_private()
+                || v4.is_loopback()
+                || v4.is_link_local()
+                || v4.is_unspecified()
+                || v4.is_broadcast()
+                || v4.is_multicast()
+                || (v4.octets()[0] == 100 && (v4.octets()[1] & 0b1100_0000) == 64) // CGNAT 100.64/10
+        }
+        std::net::IpAddr::V6(v6) => {
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || ((v6.segments()[0] & 0xfe00) == 0xfc00) // ULA fc00::/7
+                || ((v6.segments()[0] & 0xffc0) == 0xfe80) // link-local fe80::/10
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct FirewallDropEvent {
+    pub timestamp: String,
+    pub src_ip: String,
+    pub dst_port: u16,
+    pub protocol: String,
+    pub service_name: String,
+    pub remote_info: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DropLogStatus {
+    Active { path: String },
+    FileNotFound { path: String },
+    PermissionDenied { path: String },
+}
+
+impl Default for DropLogStatus {
+    fn default() -> Self {
+        DropLogStatus::FileNotFound {
+            path: String::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct LanDevice {
+    pub device_id: String,
+    pub ip: String,
+    pub mac: Option<String>,
+    pub hostname: Option<String>,
+    pub vendor: Option<String>,
+    pub custom_name: Option<String>,
+    pub device_kind: String,
+    pub trust_state: DeviceTrust,
+    pub notes: String,
+    pub online: bool,
+    pub is_gateway: bool,
+    pub is_local_host: bool,
+    pub rtt_ms: Option<f64>,
+    pub open_ports: Vec<u16>,
+    pub first_seen: String,
+    pub last_seen: String,
+}
+
+impl LanDevice {
+    pub fn display_name(&self) -> String {
+        if let Some(ref custom) = self.custom_name {
+            if !custom.trim().is_empty() {
+                return custom.clone();
+            }
+        }
+        if self.is_gateway {
+            return "Router / Gateway".to_string();
+        }
+        if self.is_local_host {
+            return "Este equipo".to_string();
+        }
+        if let Some(ref host) = self.hostname {
+            if !host.trim().is_empty() {
+                return host.clone();
+            }
+        }
+        if let Some(ref vendor) = self.vendor {
+            return format!("Equipo {vendor}");
+        }
+        self.ip.clone()
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct LanScanState {
+    pub devices: Vec<LanDevice>,
+    pub scanning: bool,
+    pub progress: f32,
+    pub subnet_cidr: String,
+    pub last_scan_mode: String,
+    pub last_scan_at: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -151,6 +298,10 @@ pub struct AppSnapshot {
     pub connections: Vec<ActiveConnection>,
     pub history: MetricHistory,
     pub events: Vec<SecurityEvent>,
+    pub firewall: FirewallReport,
+    pub firewall_drops: Vec<FirewallDropEvent>,
+    pub drop_log_status: DropLogStatus,
+    pub lan: LanScanState,
     pub status: SecurityStatus,
     pub trusted_count: usize,
     pub exposed_count: usize,
@@ -161,6 +312,7 @@ pub struct AppSnapshot {
     pub exfil_threshold_kbps: f64,
     pub exfil_sustain_secs: u64,
     pub event_log_path: String,
+    pub db_path: String,
     pub last_updated: DateTime<Utc>,
     pub tick_count: u64,
 }
@@ -180,6 +332,10 @@ impl Default for AppSnapshot {
             connections: Vec::new(),
             history: MetricHistory::default(),
             events: Vec::new(),
+            firewall: FirewallReport::default(),
+            firewall_drops: Vec::new(),
+            drop_log_status: DropLogStatus::default(),
+            lan: LanScanState::default(),
             status: SecurityStatus::Protected,
             trusted_count: 0,
             exposed_count: 0,
@@ -190,6 +346,7 @@ impl Default for AppSnapshot {
             exfil_threshold_kbps: 2048.0,
             exfil_sustain_secs: 10,
             event_log_path: "rustnood_events.jsonl".to_string(),
+            db_path: "rustnood.db".to_string(),
             last_updated: Utc::now(),
             tick_count: 0,
         }
@@ -198,7 +355,12 @@ impl Default for AppSnapshot {
 
 #[derive(Clone, Debug)]
 pub enum UiCommand {
-    TrustProcess(String),
+    TrustProcess {
+        process_key: String,
+        process_name: String,
+        process_path: Option<String>,
+        sha256: Option<String>,
+    },
     ResetWhitelist,
     SetStrictMode(bool),
     TriggerIspLookup,
@@ -207,6 +369,19 @@ pub enum UiCommand {
         sustain_secs: u64,
     },
     SetPaused(bool),
+    RefreshArpLan,
+    TriggerActiveLanScan,
+    RegisterLanDevice {
+        device_id: String,
+        custom_name: Option<String>,
+        device_kind: String,
+        trust_state: DeviceTrust,
+        notes: String,
+    },
+    SaveSetting {
+        key: String,
+        value: String,
+    },
 }
 
 pub fn format_rate_bps(bps: f64) -> String {
@@ -250,5 +425,14 @@ mod tests {
         }
         assert_eq!(h.rx_kbps.len(), HISTORY_LEN);
         assert_eq!(h.rx_kbps.back().copied(), Some(100.0));
+    }
+
+    #[test]
+    fn identifies_non_public_ips() {
+        assert!(is_non_public_ip("192.168.1.1".parse().unwrap()));
+        assert!(is_non_public_ip("10.0.0.5".parse().unwrap()));
+        assert!(is_non_public_ip("127.0.0.1".parse().unwrap()));
+        assert!(!is_non_public_ip("1.1.1.1".parse().unwrap()));
+        assert!(!is_non_public_ip("142.250.79.14".parse().unwrap()));
     }
 }

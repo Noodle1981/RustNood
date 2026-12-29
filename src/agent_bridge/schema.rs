@@ -19,6 +19,14 @@ impl Severity {
             Severity::Critical => "CRÍTICO",
         }
     }
+
+    pub fn from_str(s: &str) -> Self {
+        match s.to_lowercase().as_str() {
+            "critical" => Severity::Critical,
+            "warning" => Severity::Warning,
+            _ => Severity::Info,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,6 +34,8 @@ pub enum EventKind {
     NewProcessConnection,
     ExposedPort,
     ExfiltrationSpike,
+    NewLanDevice,
+    BinaryTampered,
     SystemInfo,
 }
 
@@ -35,9 +45,26 @@ impl EventKind {
             EventKind::NewProcessConnection => "Proceso nuevo",
             EventKind::ExposedPort => "Puerto expuesto",
             EventKind::ExfiltrationSpike => "Pico de salida",
+            EventKind::NewLanDevice => "Dispositivo LAN nuevo",
+            EventKind::BinaryTampered => "Binario modificado",
             EventKind::SystemInfo => "Sistema",
         }
     }
+
+    pub fn from_str(s: &str) -> Self {
+        match s {
+            "NewProcessConnection" => EventKind::NewProcessConnection,
+            "ExposedPort" => EventKind::ExposedPort,
+            "ExfiltrationSpike" => EventKind::ExfiltrationSpike,
+            "NewLanDevice" => EventKind::NewLanDevice,
+            "BinaryTampered" => EventKind::BinaryTampered,
+            _ => EventKind::SystemInfo,
+        }
+    }
+}
+
+fn default_occurrences() -> u64 {
+    1
 }
 
 /// Contrato de datos serializable para el futuro Agente Investigador IA (Fase 2).
@@ -57,6 +84,16 @@ pub struct SecurityEvent {
     pub remote_port: u16,
     pub protocol: String,
     pub reason: String,
+    #[serde(default)]
+    pub alert_key: String,
+    #[serde(default = "default_occurrences")]
+    pub occurrences: u64,
+    #[serde(default)]
+    pub service_name: Option<String>,
+    #[serde(default)]
+    pub advice: Option<String>,
+    #[serde(default)]
+    pub firewall_protected: bool,
 }
 
 impl SecurityEvent {
@@ -93,7 +130,28 @@ impl SecurityEvent {
             remote_port,
             protocol,
             reason,
+            alert_key: String::new(),
+            occurrences: 1,
+            service_name: None,
+            advice: None,
+            firewall_protected: false,
         }
+    }
+
+    pub fn with_context(
+        mut self,
+        alert_key: String,
+        occurrences: u64,
+        service_name: Option<String>,
+        advice: Option<String>,
+        firewall_protected: bool,
+    ) -> Self {
+        self.alert_key = alert_key;
+        self.occurrences = occurrences;
+        self.service_name = service_name;
+        self.advice = advice;
+        self.firewall_protected = firewall_protected;
+        self
     }
 }
 
@@ -126,12 +184,18 @@ mod tests {
             0,
             "TCP".to_string(),
             "Puerto escuchando en todas las interfaces".to_string(),
+        )
+        .with_context(
+            "exposed:TCP:8080:c:\\app.exe".to_string(),
+            3,
+            Some("HTTP Alternativo / Proxy".to_string()),
+            Some("Revisa el proceso".to_string()),
+            false,
         );
         let json = serde_json::to_string(&ev).expect("serialize");
         let parsed: SecurityEvent = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(ev, parsed);
         assert!(json.contains("\"event_id\""));
-        assert!(json.contains("\"process_sha256\""));
-        assert!(json.contains("\"severity\":\"Warning\""));
+        assert!(json.contains("\"occurrences\":3"));
     }
 }

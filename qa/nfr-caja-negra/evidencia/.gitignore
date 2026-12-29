@@ -1,0 +1,23 @@
+# Evidencia: ignorar lo pesado y lo sensible (ver README.md)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.dump
+*.sql
+*.sql.gz
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.7z
+*.tar
+*.gz
+.env
+.env.*
+*.pem
+*.key
+*.har
