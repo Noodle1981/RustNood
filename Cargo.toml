@@ -1,0 +1,31 @@
+[package]
+name = "rustnood"
+version = "0.1.0"
+edition = "2021"
+description = "Guardián de red pasivo y analizador de tráfico en tiempo real con UI estilo Administrador de tareas"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
+egui = "0.38"
+egui_extras = "0.38"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "fs", "io-util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+sysinfo = { version = "0.40", default-features = false, features = ["network", "system"] }
+netstat2 = "0.11"
+default-net = "0.22"
+surge-ping = "0.9"
+sha2 = "0.10"
+hex = "0.4"
+ureq = { version = "3", default-features = false, features = ["native-tls", "json"] }
+
+[target.'cfg(windows)'.dependencies]
+ipconfig = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
