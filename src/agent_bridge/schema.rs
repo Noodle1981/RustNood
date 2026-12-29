@@ -156,6 +156,7 @@ impl SecurityEvent {
 }
 
 /// Estructura preparada para recibir el veredicto del Agente IA en Fase 2.
+#[allow(dead_code)]
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct AgentVerdict {
     pub event_id: String,

@@ -15,7 +15,7 @@ const MAX_HASH_FILE_BYTES: u64 = 100 * 1024 * 1024; // 100 MB
 pub struct ConnectionMonitor {
     sys: System,
     last_proc_refresh: Option<Instant>,
-    hash_cache: HashMap<PathBuf, (SystemTime, String)>,
+    hash_cache: HashMap<PathBuf, (SystemTime, u64, String)>,
 }
 
 impl ConnectionMonitor {
@@ -165,14 +165,15 @@ impl ConnectionMonitor {
             return None;
         }
         let mtime = meta.modified().ok()?;
-        if let Some((cached_mtime, cached_hash)) = self.hash_cache.get(path) {
-            if *cached_mtime == mtime {
+        let size = meta.len();
+        if let Some((cached_mtime, cached_size, cached_hash)) = self.hash_cache.get(path) {
+            if *cached_mtime == mtime && *cached_size == size {
                 return Some(cached_hash.clone());
             }
         }
         let hash = compute_file_sha256(path)?;
         self.hash_cache
-            .insert(path.to_path_buf(), (mtime, hash.clone()));
+            .insert(path.to_path_buf(), (mtime, size, hash.clone()));
         Some(hash)
     }
 

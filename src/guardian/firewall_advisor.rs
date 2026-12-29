@@ -1,4 +1,5 @@
-use crate::guardian::ports_db::RiskLevel;
+pub use crate::guardian::firewall_recs::FirewallRecommendation;
+use crate::guardian::firewall_recs::{build_recommendations, port_matches_spec};
 use std::path::Path;
 
 #[derive(Clone, Debug, Default)]
@@ -18,14 +19,6 @@ pub struct FirewallRuleInfo {
     pub is_inbound: bool,
     pub is_allow: bool,
     pub is_orphan: bool,
-}
-
-#[derive(Clone, Debug)]
-pub struct FirewallRecommendation {
-    pub severity: RiskLevel,
-    pub title: String,
-    pub explanation: String,
-    pub command: String,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -57,26 +50,24 @@ impl FirewallReport {
         process_path: Option<&str>,
     ) -> bool {
         let proto_up = protocol.to_uppercase();
-        let proc_norm = process_path.map(|p| normalize_win_path(p));
+        let proc_norm = process_path.map(normalize_win_path);
 
         self.inbound_allow_rules.iter().any(|r| {
             if !r.active || !r.is_inbound || !r.is_allow {
                 return false;
             }
-            let proto_ok = r.protocol == "ANY" || r.protocol == proto_up;
-            if !proto_ok {
+            if r.protocol != "ANY" && r.protocol != proto_up {
                 return false;
             }
-            let port_match = match r.local_port.as_deref() {
-                Some(spec) => port_matches_spec(local_port, spec),
-                None => false,
-            };
+            let port_match = r
+                .local_port
+                .as_deref()
+                .map(|spec| port_matches_spec(local_port, spec))
+                .unwrap_or(false);
             let app_match = match (&r.app_path, &proc_norm) {
                 (Some(rule_app), Some(p)) => normalize_win_path(rule_app) == *p,
                 _ => false,
             };
-            // Regla que coincide por puerto (si no restringe app, si no conocemos la ruta del proceso, o si coincide la app),
-            // o por app sin restricción de puerto
             (port_match && (r.app_path.is_none() || proc_norm.is_none() || app_match))
                 || (app_match && r.local_port.is_none())
         })
@@ -154,15 +145,12 @@ fn expand_win_env_vars(path: &str) -> String {
         ),
         ("%USERPROFILE%", "USERPROFILE", ""),
     ] {
-        if out.to_lowercase().contains(&token.to_lowercase()) {
+        let lower = out.to_lowercase();
+        let tok_lower = token.to_lowercase();
+        if let Some(pos) = lower.find(&tok_lower) {
             let val = std::env::var(env_key).unwrap_or_else(|_| fallback.to_string());
             if !val.is_empty() {
-                // Reemplazo insensible a mayúsculas
-                let lower = out.to_lowercase();
-                let tok_lower = token.to_lowercase();
-                if let Some(pos) = lower.find(&tok_lower) {
-                    out.replace_range(pos..pos + token.len(), &val);
-                }
+                out.replace_range(pos..pos + token.len(), &val);
             }
         }
     }
@@ -176,106 +164,6 @@ fn is_concrete_windows_exe(path: &str) -> bool {
 
 fn normalize_win_path(p: &str) -> String {
     p.trim().to_lowercase().replace('/', "\\")
-}
-
-fn port_matches_spec(port: u16, spec: &str) -> bool {
-    let spec = spec.trim();
-    if spec.eq_ignore_ascii_case("any") || spec == "*" {
-        return true;
-    }
-    for token in spec.split(',') {
-        let t = token.trim();
-        if let Some((start_s, end_s)) = t.split_once('-') {
-            if let (Ok(s), Ok(e)) = (start_s.trim().parse::<u16>(), end_s.trim().parse::<u16>()) {
-                if port >= s && port <= e {
-                    return true;
-                }
-            }
-        } else if let Ok(p) = t.parse::<u16>() {
-            if p == port {
-                return true;
-            }
-        }
-    }
-    false
-}
-
-/// Construye recomendaciones accionables a partir de perfiles y reglas `Inbound Allow`.
-fn build_recommendations(
-    profiles: &[FirewallProfileStatus],
-    rules: &[FirewallRuleInfo],
-) -> Vec<FirewallRecommendation> {
-    let mut recs = Vec::new();
-
-    for prof in profiles {
-        if !prof.enabled {
-            recs.push(FirewallRecommendation {
-                severity: RiskLevel::Critical,
-                title: format!("Perfil de Firewall '{}' desactivado", prof.name),
-                explanation: "Tu equipo acepta tráfico entrante sin filtrado en este perfil de red."
-                    .to_string(),
-                command: "netsh advfirewall set allprofiles state on".to_string(),
-            });
-        }
-    }
-
-    const HIGH_RISK_PORTS: &[(u16, &str)] = &[
-        (21, "FTP"),
-        (23, "Telnet"),
-        (139, "NetBIOS"),
-        (445, "SMB (Archivos Windows)"),
-        (1433, "SQL Server"),
-        (3306, "MySQL"),
-        (3389, "RDP (Escritorio Remoto)"),
-        (5432, "PostgreSQL"),
-        (5900, "VNC"),
-        (6379, "Redis"),
-        (27017, "MongoDB"),
-    ];
-
-    for rule in rules {
-        if let Some(ref port_spec) = rule.local_port {
-            for &(risky_port, svc_name) in HIGH_RISK_PORTS {
-                if port_matches_spec(risky_port, port_spec) {
-                    recs.push(FirewallRecommendation {
-                        severity: RiskLevel::Warning,
-                        title: format!(
-                            "Regla entrante abierta para {} (puerto {})",
-                            svc_name, risky_port
-                        ),
-                        explanation: format!(
-                            "La regla '{}' permite conexiones entrantes al puerto {} ({}). Si no necesitas acceso remoto, deshabilítala.",
-                            rule.name, risky_port, rule.protocol
-                        ),
-                        command: format!(
-                            "netsh advfirewall firewall set rule name=\"{}\" new enable=no",
-                            rule.name
-                        ),
-                    });
-                    break;
-                }
-            }
-        }
-        if rule.is_orphan {
-            let app_str = rule.app_path.as_deref().unwrap_or("desconocido");
-            recs.push(FirewallRecommendation {
-                severity: RiskLevel::Info,
-                title: format!("Regla huérfana: {}", rule.name),
-                explanation: format!(
-                    "Permite tráfico entrante a '{}' pero ese ejecutable ya no existe en disco.",
-                    app_str
-                ),
-                command: format!(
-                    "netsh advfirewall firewall delete rule name=\"{}\"",
-                    rule.name
-                ),
-            });
-        }
-    }
-
-    recs.sort_by(|a, b| b.severity.cmp(&a.severity));
-    recs.truncate(40);
-    recs
 }
 
 #[cfg(windows)]
@@ -295,7 +183,6 @@ pub fn read_firewall_report() -> FirewallReport {
         let full = format!("{base}\\{subkey}");
         if let Ok(key) = hklm.open_subkey(&full) {
             let enabled: u32 = key.get_value("EnableFirewall").unwrap_or(0);
-            // DefaultInboundAction: 1 = Block (o ausente = Block por defecto en Windows), 0 = Allow
             let default_in: u32 = key.get_value("DefaultInboundAction").unwrap_or(1);
             profiles.push(FirewallProfileStatus {
                 name: label.to_string(),
@@ -307,18 +194,13 @@ pub fn read_firewall_report() -> FirewallReport {
 
     let mut inbound_allow_rules = Vec::new();
     if let Ok(rules_key) = hklm.open_subkey(format!("{base}\\FirewallRules")) {
-        for item in rules_key.enum_values().flatten() {
-            let (name, val) = item;
-            if let Ok(raw) = String::from_utf8(val.bytes.clone()) {
+        for (name, val) in rules_key.enum_values().flatten() {
+            let raw_opt = String::from_utf8(val.bytes)
+                .ok()
+                .or_else(|| rules_key.get_value::<String, _>(&name).ok());
+            if let Some(raw) = raw_opt {
                 if let Some(parsed) = parse_windows_firewall_rule(&name, &raw) {
                     inbound_allow_rules.push(parsed);
-                }
-            } else {
-                // Los valores REG_SZ en winreg también se pueden leer directo como String
-                if let Ok(raw_str) = rules_key.get_value::<String, _>(&name) {
-                    if let Some(parsed) = parse_windows_firewall_rule(&name, &raw_str) {
-                        inbound_allow_rules.push(parsed);
-                    }
                 }
             }
         }

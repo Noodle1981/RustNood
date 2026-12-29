@@ -55,50 +55,68 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
     <div><div class="meta-label">Sistema</div><div class="meta-val">RustNood</div></div>
     <div><div class="meta-label">Fecha de emisión</div><div class="meta-val">2026-12-29</div></div>
     <div><div class="meta-label">Destinatarios</div><div class="meta-val">Equipo de Desarrollo</div></div>
-    <div><div class="meta-label">Commit</div><div class="meta-val">f70061c</div></div>
+    <div><div class="meta-label">Commit</div><div class="meta-val">ed6db60</div></div>
   </div>
   <div class="kpi-row">
     <div class="kpi-card k-o"><div class="kpi-number">63</div><div class="kpi-label">Puntos de control</div></div>
-    <div class="kpi-card k-g"><div class="kpi-number" id="kpiChecked">0</div><div class="kpi-label">Cumplidos</div></div>
-    <div class="kpi-card"><div class="kpi-number" id="kpiPending">63</div><div class="kpi-label">Pendientes</div></div>
-    <div class="kpi-card k-r"><div class="kpi-number">9</div><div class="kpi-label">Archivos sobre umbral</div></div>
-    <div class="kpi-card k-b"><div class="kpi-number" id="kpiPercent">0.0%</div><div class="kpi-label">Conformidad</div></div>
+    <div class="kpi-card k-g"><div class="kpi-number" id="kpiChecked">61</div><div class="kpi-label">Cumplidos</div></div>
+    <div class="kpi-card"><div class="kpi-number" id="kpiPending">2</div><div class="kpi-label">Pendientes</div></div>
+    <div class="kpi-card k-r"><div class="kpi-number">5</div><div class="kpi-label">Archivos sobre umbral</div></div>
+    <div class="kpi-card k-b"><div class="kpi-number" id="kpiPercent">96.8%</div><div class="kpi-label">Conformidad</div></div>
   </div>
-  <div class="progress-section"><div class="progress-info"><span>Estado global de conformidad</span><span id="progressLabel">0.0% completado</span></div>
-    <div class="progress-bg"><div class="progress-fill" id="mainProgressBar" style="width:0.0%"></div></div></div>
+  <div class="progress-section"><div class="progress-info"><span>Estado global de conformidad</span><span id="progressLabel">96.8% completado</span></div>
+    <div class="progress-bg"><div class="progress-fill" id="mainProgressBar" style="width:96.8%"></div></div></div>
   
     <div class="complexity-alert-section">
       <div class="alert-header"><div class="alert-title-wrap"><span style="font-size:20px">🔬</span><h3>Diagnóstico de código: tamaños, acceso a datos, versiones y documentación</h3></div>
       <span class="alert-badge">Medición 2026-12-29</span></div>
       <div class="alert-cards-grid">
       <div class="mini-alert-card alert-danger">
-        <h4>Vistas y componentes UI (egui): 2 sobre umbral (450 lín)</h4>
-        <p>7 archivos analizados · 1 críticos.<br><strong>Acción:</strong> Extraer pestañas y widgets complejos en submódulos dentro de src/ui/ (ej. processes_view.rs, performance_view.rs)</p>
+        <h4>Vistas y componentes UI (egui): 1 sobre umbral (450 lín)</h4>
+        <p>13 archivos analizados · 0 críticos.<br><strong>Acción:</strong> Extraer pestañas y widgets complejos en submódulos dentro de src/ui/ (ej. processes_view.rs, performance_view.rs)</p>
       </div>
       <div class="mini-alert-card alert-danger">
-        <h4>Motor, Monitores y Guardián (Rust): 6 sobre umbral (350 lín)</h4>
-        <p>20 archivos analizados · 3 críticos.<br><strong>Acción:</strong> Separar orquestación del loop principal y mantener todo el SQL encapsulado en src/storage/db.rs</p>
+        <h4>Motor, Monitores y Guardián (Rust): 4 sobre umbral (350 lín)</h4>
+        <p>26 archivos analizados · 0 críticos.<br><strong>Acción:</strong> Separar orquestación del loop principal y mantener todo el SQL encapsulado en src/storage/db.rs</p>
       </div>
-      <div class="mini-alert-card alert-danger">
-        <h4>Capa de Persistencia SQLite: 1 sobre umbral (400 lín)</h4>
-        <p>2 archivos analizados · 1 críticos.<br><strong>Acción:</strong> Dividir repositorios por entidad (devices_repo.rs, events_repo.rs, settings_repo.rs) si supera umbral</p>
+      <div class="mini-alert-card ">
+        <h4>Capa de Persistencia SQLite: 0 sobre umbral (400 lín)</h4>
+        <p>5 archivos analizados · 0 críticos.<br>Dentro de los límites.</p>
       </div></div>
-      <div class="extra-metrics">🗂️ <strong>Versiones:</strong> 100% commits convencionales · 0 tags · commit <code>f70061c</code><br>📚 <strong>Documentación:</strong> última actualización 2026-12-29 · 0 commits de código desde entonces</div>
+      <div class="extra-metrics">🗂️ <strong>Versiones:</strong> 100% commits convencionales · 0 tags · commit <code>ed6db60</code><br>📚 <strong>Documentación:</strong> última actualización 2026-12-29 · 0 commits de código desde entonces</div>
       
       <details open style="margin-bottom:14px;">
         <summary class="det-summary">▶ Vistas y componentes UI (egui) — umbral 450 lín / crítico 700 lín</summary>
         <table class="loc-table"><thead><tr><th>Archivo</th><th style="text-align:right">Líneas</th><th>Estado</th><th>Acceso a datos</th></tr></thead><tbody>
-        <tr><td><strong>app.rs</strong><br><span class="table-subtext">src/ui/app.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">1428</td>
-          <td><span class="table-badge badge-danger">🔴 Crítico</span></td>
-          <td>—</td></tr><tr><td><strong>lan_view.rs</strong><br><span class="table-subtext">src/ui/lan_view.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">555</td>
+        <tr><td><strong>processes_view.rs</strong><br><span class="table-subtext">src/ui/processes_view.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">489</td>
           <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
+          <td>—</td></tr><tr><td><strong>lan_view.rs</strong><br><span class="table-subtext">src/ui/lan_view.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">362</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
+          <td>—</td></tr><tr><td><strong>app.rs</strong><br><span class="table-subtext">src/ui/app.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">338</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
+          <td>—</td></tr><tr><td><strong>performance_view.rs</strong><br><span class="table-subtext">src/ui/performance_view.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">298</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
           <td>—</td></tr><tr><td><strong>firewall_view.rs</strong><br><span class="table-subtext">src/ui/firewall_view.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">261</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>charts.rs</strong><br><span class="table-subtext">src/ui/charts.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">223</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>lan_topology.rs</strong><br><span class="table-subtext">src/ui/lan_topology.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">176</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>settings_view.rs</strong><br><span class="table-subtext">src/ui/settings_view.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">131</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>widgets.rs</strong><br><span class="table-subtext">src/ui/widgets.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">129</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>alerts_view.rs</strong><br><span class="table-subtext">src/ui/alerts_view.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">125</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>icons.rs</strong><br><span class="table-subtext">src/ui/icons.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">114</td>
@@ -107,7 +125,7 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
           <td style="text-align:right;font-weight:800;font-family:monospace">105</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>mod.rs</strong><br><span class="table-subtext">src/ui/mod.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">7</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">13</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr>
         </tbody></table>
@@ -115,32 +133,38 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
       <details  style="margin-bottom:14px;">
         <summary class="det-summary">▶ Motor, Monitores y Guardián (Rust) — umbral 350 lín / crítico 550 lín</summary>
         <table class="loc-table"><thead><tr><th>Archivo</th><th style="text-align:right">Líneas</th><th>Estado</th><th>Acceso a datos</th></tr></thead><tbody>
-        <tr><td><strong>main.rs</strong><br><span class="table-subtext">src/main.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">791</td>
-          <td><span class="table-badge badge-danger">🔴 Crítico</span></td>
-          <td>—</td></tr><tr><td><strong>ports_db.rs</strong><br><span class="table-subtext">src/guardian/ports_db.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">613</td>
-          <td><span class="table-badge badge-danger">🔴 Crítico</span></td>
+        <tr><td><strong>engine_loop.rs</strong><br><span class="table-subtext">src/core/engine_loop.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">465</td>
+          <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
           <td>—</td></tr><tr><td><strong>engine.rs</strong><br><span class="table-subtext">src/guardian/engine.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">593</td>
-          <td><span class="table-badge badge-danger">🔴 Crítico</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">438</td>
+          <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
           <td>—</td></tr><tr><td><strong>lan_scanner.rs</strong><br><span class="table-subtext">src/monitor/lan_scanner.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">493</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">405</td>
+          <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
+          <td>—</td></tr><tr><td><strong>ports_catalog.rs</strong><br><span class="table-subtext">src/guardian/ports_catalog.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">372</td>
           <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
           <td>—</td></tr><tr><td><strong>models.rs</strong><br><span class="table-subtext">src/core/models.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">439</td>
-          <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
-          <td>—</td></tr><tr><td><strong>firewall_advisor.rs</strong><br><span class="table-subtext">src/guardian/firewall_advisor.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">417</td>
-          <td><span class="table-badge badge-warning">🟡 Sobre umbral</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">315</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
           <td>—</td></tr><tr><td><strong>connections.rs</strong><br><span class="table-subtext">src/monitor/connections.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">303</td>
           <td><span class="table-badge badge-info">🔵 Moderado</span></td>
           <td>—</td></tr><tr><td><strong>network.rs</strong><br><span class="table-subtext">src/monitor/network.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">300</td>
           <td><span class="table-badge badge-info">🔵 Moderado</span></td>
+          <td>—</td></tr><tr><td><strong>firewall_advisor.rs</strong><br><span class="table-subtext">src/guardian/firewall_advisor.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">299</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
+          <td>—</td></tr><tr><td><strong>cmd_handler.rs</strong><br><span class="table-subtext">src/core/cmd_handler.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">249</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
+          <td>—</td></tr><tr><td><strong>ports_db.rs</strong><br><span class="table-subtext">src/guardian/ports_db.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">237</td>
+          <td><span class="table-badge badge-info">🔵 Moderado</span></td>
           <td>—</td></tr><tr><td><strong>schema.rs</strong><br><span class="table-subtext">src/agent_bridge/schema.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">202</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">203</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>ip_intel.rs</strong><br><span class="table-subtext">src/monitor/ip_intel.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">188</td>
@@ -148,8 +172,23 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
           <td>—</td></tr><tr><td><strong>firewall_drops.rs</strong><br><span class="table-subtext">src/monitor/firewall_drops.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">187</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>engine_tests.rs</strong><br><span class="table-subtext">src/guardian/engine_tests.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">187</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>oui_db.rs</strong><br><span class="table-subtext">src/monitor/oui_db.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">157</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>main.rs</strong><br><span class="table-subtext">src/main.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">134</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>firewall_recs.rs</strong><br><span class="table-subtext">src/guardian/firewall_recs.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">117</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>lan_models.rs</strong><br><span class="table-subtext">src/core/lan_models.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">115</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>arp.rs</strong><br><span class="table-subtext">src/monitor/arp.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">92</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>bus.rs</strong><br><span class="table-subtext">src/agent_bridge/bus.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">86</td>
@@ -160,20 +199,14 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
           <td>—</td></tr><tr><td><strong>config.rs</strong><br><span class="table-subtext">src/core/config.rs</span></td>
           <td style="text-align:right;font-weight:800;font-family:monospace">37</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
-          <td>—</td></tr><tr><td><strong>rules.rs</strong><br><span class="table-subtext">src/guardian/rules.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">28</td>
-          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>mod.rs</strong><br><span class="table-subtext">src/monitor/mod.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">8</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">9</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>mod.rs</strong><br><span class="table-subtext">src/guardian/mod.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">5</td>
-          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
-          <td>—</td></tr><tr><td><strong>mod.rs</strong><br><span class="table-subtext">src/agent_bridge/mod.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">3</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">6</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>mod.rs</strong><br><span class="table-subtext">src/core/mod.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">3</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">6</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr>
         </tbody></table>
@@ -181,11 +214,20 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
       <details  style="margin-bottom:14px;">
         <summary class="det-summary">▶ Capa de Persistencia SQLite — umbral 400 lín / crítico 650 lín</summary>
         <table class="loc-table"><thead><tr><th>Archivo</th><th style="text-align:right">Líneas</th><th>Estado</th><th>Acceso a datos</th></tr></thead><tbody>
-        <tr><td><strong>db.rs</strong><br><span class="table-subtext">src/storage/db.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">666</td>
-          <td><span class="table-badge badge-danger">🔴 Crítico</span></td>
+        <tr><td><strong>repos.rs</strong><br><span class="table-subtext">src/storage/repos.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">239</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>db.rs</strong><br><span class="table-subtext">src/storage/db.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">216</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>db_tests.rs</strong><br><span class="table-subtext">src/storage/db_tests.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">129</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
+          <td>—</td></tr><tr><td><strong>records.rs</strong><br><span class="table-subtext">src/storage/records.rs</span></td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">98</td>
+          <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr><tr><td><strong>mod.rs</strong><br><span class="table-subtext">src/storage/mod.rs</span></td>
-          <td style="text-align:right;font-weight:800;font-family:monospace">2</td>
+          <td style="text-align:right;font-weight:800;font-family:monospace">4</td>
           <td><span class="table-badge badge-success">🟢 Óptimo</span></td>
           <td>—</td></tr>
         </tbody></table>
@@ -194,41 +236,11 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
   
   <div class="deuda-section">
     <details open>
-      <summary class="deuda-summary">📌 Hallazgos abiertos en registro de deuda (6) — se cierran en <code>qa/deuda-tecnica/registro.md</code></summary>
+      <summary class="deuda-summary">📌 Hallazgos abiertos en registro de deuda (1) — se cierran en <code>qa/deuda-tecnica/registro.md</code></summary>
       <table class="loc-table">
         <thead><tr><th>ID</th><th>Sev.</th><th>Checklist</th><th>Hallazgo / Acción sugerida</th><th>Estado</th></tr></thead>
         <tbody>
         <tr>
-          <td style="font-weight:800;font-family:monospace;white-space:nowrap">AUD-001</td>
-          <td><span class="tag sev-alta">Alta</span></td>
-          <td><code>03-frontend-egui</code></td>
-          <td><strong><code>src/ui/app.rs</code> supera umbral crítico (1428 lín &gt; 700)</strong><br><span class="table-subtext">Extraer <code>processes_view.rs</code>, <code>performance_view.rs</code>, <code>alerts_view.rs</code>, <code>settings_view.rs</code></span></td>
-          <td><span class="tag tag-estado">Abierto</span></td>
-        </tr><tr>
-          <td style="font-weight:800;font-family:monospace;white-space:nowrap">AUD-002</td>
-          <td><span class="tag sev-alta">Alta</span></td>
-          <td><code>02-backend-rust</code></td>
-          <td><strong><code>src/main.rs</code> supera umbral crítico (791 lín &gt; 550)</strong><br><span class="table-subtext">Extraer <code>run_engine_loop</code> a <code>src/core/engine_loop.rs</code></span></td>
-          <td><span class="tag tag-estado">Abierto</span></td>
-        </tr><tr>
-          <td style="font-weight:800;font-family:monospace;white-space:nowrap">AUD-003</td>
-          <td><span class="tag sev-media">Media</span></td>
-          <td><code>04-base-de-datos-sqlite</code></td>
-          <td><strong><code>src/storage/db.rs</code> supera umbral crítico (666 lín &gt; 650)</strong><br><span class="table-subtext">Separar repositorios por entidad si sigue creciendo</span></td>
-          <td><span class="tag tag-estado">Abierto</span></td>
-        </tr><tr>
-          <td style="font-weight:800;font-family:monospace;white-space:nowrap">AUD-004</td>
-          <td><span class="tag sev-media">Media</span></td>
-          <td><code>02-backend-rust</code></td>
-          <td><strong><code>ports_db.rs</code> (613 lín) y <code>engine.rs</code> (593 lín) sobre umbral crítico</strong><br><span class="table-subtext">Separar catálogo <code>KNOWN_PORTS</code> en <code>ports_catalog.rs</code></span></td>
-          <td><span class="tag tag-estado">Abierto</span></td>
-        </tr><tr>
-          <td style="font-weight:800;font-family:monospace;white-space:nowrap">AUD-005</td>
-          <td><span class="tag sev-baja">Baja</span></td>
-          <td><code>07-legacy-y-limpieza</code></td>
-          <td><strong><code>src/guardian/rules.rs</code> legado y 10 warnings <code>dead_code</code></strong><br><span class="table-subtext">Eliminar <code>rules.rs</code> obsoleto y limpiar warnings</span></td>
-          <td><span class="tag tag-estado">Abierto</span></td>
-        </tr><tr>
           <td style="font-weight:800;font-family:monospace;white-space:nowrap">AUD-006</td>
           <td><span class="tag sev-baja">Baja</span></td>
           <td><code>09-control-de-versiones</code></td>
@@ -248,312 +260,312 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">01</span><h2 class="card-title">01 — Seguridad (Endpoint y Privacidad Institucional)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_0">0 / 9</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_0" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_0">9 / 9</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_0" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items"><div class="item-section">Filosofía 100 % Pasiva y Privacidad</div>
-      <label class="checklist-item " id="label_chk_0_0">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_0"  onchange="toggleItem('chk_0_0', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_0">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_0" checked onchange="toggleItem('chk_0_0', 0)">
         <div class="item-content"><span class="item-bold">Modo Institucional Estricto por defecto</span><span>Verificar en <code>src/core/config.rs</code> y <code>src/main.rs</code> que <code>strict_institutional_mode</code> inicia en <code>true</code> y bloquea toda consulta HTTP externa (<code>ipwho.is</code>, <code>ipapi.co</code>) y el barrido activo <code>/24</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_1">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_1"  onchange="toggleItem('chk_0_1', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_1">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_1" checked onchange="toggleItem('chk_0_1', 0)">
         <div class="item-content"><span class="item-bold">Sin elevación obligatoria ni drivers de captura</span><span>Confirmar que RustNood funciona sin permisos de Administrador/root y sin drivers Npcap/WinPcap (lectura de Firewall desde Registro <code>HKLM</code> y fallback TCP de latencia).</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_2">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_2"  onchange="toggleItem('chk_0_2', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_2">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_2" checked onchange="toggleItem('chk_0_2', 0)">
         <div class="item-content"><span class="item-bold">Cero secretos o credenciales en el repositorio</span><span>Revisar <code>src/</code>, <code>Cargo.toml</code> y <code>qa/</code> para confirmar ausencia de API keys, tokens o rutas personales hardcodeadas.</span></div>
       </label><div class="item-section">Integridad de Binarios y Detección</div>
-      <label class="checklist-item " id="label_chk_0_3">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_3"  onchange="toggleItem('chk_0_3', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_3">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_3" checked onchange="toggleItem('chk_0_3', 0)">
         <div class="item-content"><span class="item-bold">Validación de procesos del sistema Windows</span><span>Confirmar en <code>src/guardian/ports_db.rs</code> que <code>check_windows_system_binary</code> escala a <code>Critical</code> si un binario llamado <code>svchost.exe</code>/<code>lsass.exe</code>/<code>services.exe</code> corre fuera de <code>C:\Windows\System32\</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_4">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_4"  onchange="toggleItem('chk_0_4', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_4">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_4" checked onchange="toggleItem('chk_0_4', 0)">
         <div class="item-content"><span class="item-bold">Detección de rutas sospechosas</span><span>Verificar que ejecutables corriendo desde <code>\Downloads\</code>, <code>\Temp\</code>, <code>\AppData\Local\Temp\</code> o <code>/tmp/</code> escalan automáticamente a <code>RiskLevel::Critical</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_5">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_5"  onchange="toggleItem('chk_0_5', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_5">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_5" checked onchange="toggleItem('chk_0_5', 0)">
         <div class="item-content"><span class="item-bold">Verificación de alteración SHA-256</span><span>Confirmar en <code>src/guardian/engine.rs</code> que un proceso confiable persistido dispara <code>EventKind::BinaryTampered</code> si cambia su hash <code>SHA-256</code> en disco.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_6">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_6"  onchange="toggleItem('chk_0_6', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_6">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_6" checked onchange="toggleItem('chk_0_6', 0)">
         <div class="item-content"><span class="item-bold">Sin ejecución insegura de comandos del SO</span><span>Verificar que <code>arp -a</code> en <code>src/monitor/lan_scanner.rs</code> no concatena entrada del usuario y usa <code>CREATE_NO_WINDOW</code> en Windows; y que <code>firewall_advisor.rs</code> solo genera comandos <code>netsh</code> como texto para copiar (nunca los ejecuta).</span></div>
       </label><div class="item-section">Seguridad en Rust y SQLite</div>
-      <label class="checklist-item " id="label_chk_0_7">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_7"  onchange="toggleItem('chk_0_7', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_7">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_7" checked onchange="toggleItem('chk_0_7', 0)">
         <div class="item-content"><span class="item-bold">Cero código <code>unsafe</code> sin justificación</span><span>Confirmar que el código propio en <code>src/</code> no introduce bloques <code>unsafe</code> innecesarios.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_8">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_8"  onchange="toggleItem('chk_0_8', 0)">
+      <label class="checklist-item item-checked" id="label_chk_0_8">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_8" checked onchange="toggleItem('chk_0_8', 0)">
         <div class="item-content"><span class="item-bold">Consultas SQL parametrizadas al 100 %</span><span>Verificar en <code>src/storage/db.rs</code> que todas las sentencias usan <code>params!</code> y jamás interpolan texto externo con <code>format!</code>.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">02</span><h2 class="card-title">02 — Backend y Motor (Rust + Tokio)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_1">0 / 12</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_1" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_1">12 / 12</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_1" style="width:100%"></div></div></div>
     </div>
-    <div class="card-warning-banner">⚠️ <strong>6 archivo(s) de "Motor, Monitores y Guardián (Rust)" superan 350 líneas:</strong> <code>main.rs (791)</code>, <code>ports_db.rs (613)</code>, <code>engine.rs (593)</code>, <code>lan_scanner.rs (493)</code>, <code>models.rs (439)</code>, <code>firewall_advisor.rs (417)</code></div>
+    <div class="card-warning-banner">⚠️ <strong>4 archivo(s) de "Motor, Monitores y Guardián (Rust)" superan 350 líneas:</strong> <code>engine_loop.rs (465)</code>, <code>engine.rs (438)</code>, <code>lan_scanner.rs (405)</code>, <code>ports_catalog.rs (372)</code></div>
     
     <div class="checklist-items"><div class="item-section">Arquitectura y Buenas Prácticas Rust</div>
-      <label class="checklist-item " id="label_chk_1_0">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_0"  onchange="toggleItem('chk_1_0', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_0">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_0" checked onchange="toggleItem('chk_1_0', 1)">
         <div class="item-content"><span class="item-bold">Cero <code>unwrap()</code> / <code>expect()</code> en rutas de ejecución de producción</span><span>Revisar <code>src/main.rs</code>, <code>src/monitor/</code>, <code>src/guardian/</code> y <code>src/storage/</code> para asegurar manejo explícito con <code>Result</code> / <code>Option</code> sin panics ante fallos de red, permisos o SO.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_1">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_1"  onchange="toggleItem('chk_1_1', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_1">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_1" checked onchange="toggleItem('chk_1_1', 1)">
         <div class="item-content"><span class="item-bold">Borrowing sobre <code>.clone()</code> innecesarios</span><span>Verificar que las funciones de clasificación (<code>ports_db.rs</code>, <code>firewall_advisor.rs</code>, <code>connections.rs</code>) reciban <code>&amp;str</code> / <code>&amp;[T]</code> y usen <code>Cow&lt;'static, str&gt;</code> en vez de alocar <code>String</code> en cada tick.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_2">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_2"  onchange="toggleItem('chk_1_2', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_2">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_2" checked onchange="toggleItem('chk_1_2', 1)">
         <div class="item-content"><span class="item-bold">Concurrencia acotada y timeouts estrictos</span><span>Confirmar en <code>src/monitor/lan_scanner.rs</code> (<code>Semaphore(48)</code> + timeouts ICMP/TCP) y <code>src/monitor/ip_intel.rs</code> (cola <code>mpsc</code> + rate-limit <code>1 req/s</code>) que no hay fugas de tareas ni bloqueos del runtime Tokio.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_3">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_3"  onchange="toggleItem('chk_1_3', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_3">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_3" checked onchange="toggleItem('chk_1_3', 1)">
         <div class="item-content"><span class="item-bold">Separación estricta de persistencia (obligatorio)</span><span>Confirmar que <code>src/monitor/</code> y <code>src/guardian/</code> no ejecutan SQL directo; toda lectura/escritura SQLite pasa exclusivamente por <code>src/storage/db.rs</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_4">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_4"  onchange="toggleItem('chk_1_4', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_4">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_4" checked onchange="toggleItem('chk_1_4', 1)">
         <div class="item-content"><span class="item-bold">Deduplicación con estado en el Guardián</span><span>Verificar en <code>src/guardian/engine.rs</code> que <code>ActiveAlert</code> incrementa <code>occurrences</code> sin re-emitir eventos JSON duplicados por cada tick salvo escalamiento de severidad.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_5">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_5"  onchange="toggleItem('chk_1_5', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_5">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_5" checked onchange="toggleItem('chk_1_5', 1)">
         <div class="item-content"><span class="item-bold">Cruce Firewall + Puertos <code>0.0.0.0</code></span><span>Confirmar que <code>firewall_advisor.rs</code> degrada a <code>Info</code> (<code>Protegido por Firewall</code>) solo cuando todos los perfiles activos bloquean por defecto y no existe regla <code>Inbound Allow</code> coincidente.</span></div>
       </label><div class="item-section">Hallazgos de la medición</div>
-      <label class="checklist-item " id="label_chk_1_6">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_6"  onchange="toggleItem('chk_1_6', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_6">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_6" checked onchange="toggleItem('chk_1_6', 1)">
         <div class="item-content"><span class="item-bold">Dividir <code>src/main.rs</code> (791 lín — Crítico)</span><span>extraer el bucle del motor (<code>run_engine_loop</code>, handlers de <code>UiCommand</code> y persistencia de eventos) hacia <code>src/core/engine_loop.rs</code> dejando <code>main.rs</code> solo para CLI y arranque.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_7">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_7"  onchange="toggleItem('chk_1_7', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_7">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_7" checked onchange="toggleItem('chk_1_7', 1)">
         <div class="item-content"><span class="item-bold">Dividir <code>src/guardian/ports_db.rs</code> (613 lín — Crítico)</span><span>separar el catálogo estático <code>KNOWN_PORTS</code> en <code>src/guardian/ports_catalog.rs</code> y mantener la heurística <code>classify_port()</code> limpia en <code>ports_db.rs</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_8">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_8"  onchange="toggleItem('chk_1_8', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_8">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_8" checked onchange="toggleItem('chk_1_8', 1)">
         <div class="item-content"><span class="item-bold">Dividir <code>src/guardian/engine.rs</code> (593 lín — Crítico)</span><span>extraer helpers de evaluación de exposición/exfiltración y tests extensos para bajar de 350 líneas.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_9">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_9"  onchange="toggleItem('chk_1_9', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_9">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_9" checked onchange="toggleItem('chk_1_9', 1)">
         <div class="item-content"><span class="item-bold">Modularizar <code>src/monitor/lan_scanner.rs</code> (493 lín — Sobre umbral)</span><span>separar lectura/parseo ARP en <code>src/monitor/arp.rs</code> del barrido activo <code>/24</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_10">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_10"  onchange="toggleItem('chk_1_10', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_10">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_10" checked onchange="toggleItem('chk_1_10', 1)">
         <div class="item-content"><span class="item-bold">Dividir <code>src/core/models.rs</code> (439 lín — Sobre umbral)</span><span>separar modelos de red/conexiones de modelos de LAN y comandos <code>UiCommand</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_11">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_11"  onchange="toggleItem('chk_1_11', 1)">
+      <label class="checklist-item item-checked" id="label_chk_1_11">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_11" checked onchange="toggleItem('chk_1_11', 1)">
         <div class="item-content"><span class="item-bold">Modularizar <code>src/guardian/firewall_advisor.rs</code> (417 lín — Sobre umbral)</span><span>separar parseo de reglas Windows/Linux del generador de recomendaciones.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">03</span><h2 class="card-title">03 — Frontend / Interfaz Nativa (<code>egui</code> / <code>eframe</code>)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_2">0 / 9</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_2" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_2">9 / 9</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_2" style="width:100%"></div></div></div>
     </div>
-    <div class="card-warning-banner">⚠️ <strong>2 archivo(s) de "Vistas y componentes UI (egui)" superan 450 líneas:</strong> <code>app.rs (1428)</code>, <code>lan_view.rs (555)</code></div>
+    <div class="card-warning-banner">⚠️ <strong>1 archivo(s) de "Vistas y componentes UI (egui)" superan 450 líneas:</strong> <code>processes_view.rs (489)</code></div>
     
     <div class="checklist-items"><div class="item-section">Rendimiento y Fluidez de UI</div>
-      <label class="checklist-item " id="label_chk_2_0">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_0"  onchange="toggleItem('chk_2_0', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_0">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_0" checked onchange="toggleItem('chk_2_0', 2)">
         <div class="item-content"><span class="item-bold">Hilo gráfico 100 % no bloqueante</span><span>Confirmar que <code>src/ui/</code> nunca hace I/O de red, lecturas de Registro, SQLite ni <code>dns_lookup</code>; solo consume <code>watch::Receiver&lt;AppSnapshot&gt;</code> y envía <code>UiCommand</code> con <code>try_send</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_1">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_1"  onchange="toggleItem('chk_2_1', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_1">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_1" checked onchange="toggleItem('chk_2_1', 2)">
         <div class="item-content"><span class="item-bold">Repintado liviano</span><span>Verificar en <code>src/ui/app.rs</code> que <code>request_repaint_after(Duration::from_millis(500))</code> mantiene bajo consumo de CPU en reposo.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_2">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_2"  onchange="toggleItem('chk_2_2', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_2">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_2" checked onchange="toggleItem('chk_2_2', 2)">
         <div class="item-content"><span class="item-bold">Cero acceso directo a datos (obligatorio)</span><span>Confirmar que ningún archivo de <code>src/ui/</code> importa <code>rusqlite</code> ni ejecuta consultas SQL.</span></div>
       </label><div class="item-section">Usabilidad y Limpieza Visual</div>
-      <label class="checklist-item " id="label_chk_2_3">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_3"  onchange="toggleItem('chk_2_3', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_3">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_3" checked onchange="toggleItem('chk_2_3', 2)">
         <div class="item-content"><span class="item-bold">Agrupación por nombre de proceso con desplegable</span><span>Verificar que la vista <strong>Procesos y red</strong> agrupa por defecto (<code>▶ / ▼</code>) con resumen de sockets/PIDs/riesgo y permite alternar a vista plana.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_4">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_4"  onchange="toggleItem('chk_2_4', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_4">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_4" checked onchange="toggleItem('chk_2_4', 2)">
         <div class="item-content"><span class="item-bold">Dirección de tráfico y limpieza de ruido</span><span>Confirmar badges <code>⬅ ENTRANTE</code>, <code>➡ SALIENTE</code>, <code>ESCUCHANDO</code> y checkbox <code>"Ocultar conexiones cerradas (TIME_WAIT / CLOSE_WAIT)"</code> activo por defecto.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_5">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_5"  onchange="toggleItem('chk_2_5', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_5">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_5" checked onchange="toggleItem('chk_2_5', 2)">
         <div class="item-content"><span class="item-bold">Mapa visual LAN y registro de equipos</span><span>Verificar en <code>src/ui/lan_view.rs</code> el lienzo <code>Internet / ISP ➔ Router ➔ Tu PC + Dispositivos</code>, barra de progreso del escaneo <code>/24</code> y guardado de alias/confianza en SQLite.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_6">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_6"  onchange="toggleItem('chk_2_6', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_6">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_6" checked onchange="toggleItem('chk_2_6', 2)">
         <div class="item-content"><span class="item-bold">Panel de Firewall y degradación de <code>pfirewall.log</code></span><span>Verificar en <code>src/ui/firewall_view.rs</code> las tarjetas de perfiles, copia en 1 clic de comandos <code>netsh</code> y guía clara cuando el log de drops está desactivado.</span></div>
       </label><div class="item-section">Hallazgos de la medición</div>
-      <label class="checklist-item " id="label_chk_2_7">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_7"  onchange="toggleItem('chk_2_7', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_7">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_7" checked onchange="toggleItem('chk_2_7', 2)">
         <div class="item-content"><span class="item-bold">Dividir <code>src/ui/app.rs</code> (1428 lín — Crítico)</span><span>extraer las pestañas a submódulos dedicados (<code>src/ui/processes_view.rs</code>, <code>src/ui/performance_view.rs</code>, <code>src/ui/alerts_view.rs</code>, <code>src/ui/settings_view.rs</code>) y dejar <code>app.rs</code> como shell de navegación (&lt; 300 líneas).</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_8">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_8"  onchange="toggleItem('chk_2_8', 2)">
+      <label class="checklist-item item-checked" id="label_chk_2_8">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_8" checked onchange="toggleItem('chk_2_8', 2)">
         <div class="item-content"><span class="item-bold">Modularizar <code>src/ui/lan_view.rs</code> (555 lín — Sobre umbral)</span><span>extraer el lienzo <code>draw_topology_canvas</code> a <code>src/ui/lan_topology.rs</code> para mantener cada vista por debajo de 450 líneas.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">04</span><h2 class="card-title">04 — Base de Datos Embebida (<code>SQLite</code> + <code>rusqlite</code>)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_3">0 / 8</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_3" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_3">8 / 8</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_3" style="width:100%"></div></div></div>
     </div>
-    <div class="card-warning-banner">⚠️ <strong>1 archivo(s) de "Capa de Persistencia SQLite" superan 400 líneas:</strong> <code>db.rs (666)</code></div>
+    
     
     <div class="checklist-items"><div class="item-section">Configuración y Pragmas Críticos</div>
-      <label class="checklist-item " id="label_chk_3_0">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_0"  onchange="toggleItem('chk_3_0', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_0">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_0" checked onchange="toggleItem('chk_3_0', 3)">
         <div class="item-content"><span class="item-bold">Modo WAL y concurrencia segura</span><span>Verificar en <code>src/storage/db.rs</code> la ejecución de <code>PRAGMA journal_mode = WAL;</code>, <code>PRAGMA synchronous = NORMAL;</code>, <code>PRAGMA foreign_keys = ON;</code> y <code>PRAGMA busy_timeout = 5000;</code> al abrir la conexión.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_1">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_1"  onchange="toggleItem('chk_3_1', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_1">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_1" checked onchange="toggleItem('chk_3_1', 3)">
         <div class="item-content"><span class="item-bold">Migraciones versionadas</span><span>Confirmar uso de <code>PRAGMA user_version</code> dentro de transacción <code>BEGIN ... COMMIT</code> para evolucionar el esquema sin pérdida de datos.</span></div>
       </label><div class="item-section">Esquema, Integridad e Índices</div>
-      <label class="checklist-item " id="label_chk_3_2">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_2"  onchange="toggleItem('chk_3_2', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_2">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_2" checked onchange="toggleItem('chk_3_2', 3)">
         <div class="item-content"><span class="item-bold">Tablas <code>STRICT</code></span><span>Confirmar que las 5 tablas (<code>app_settings</code>, <code>trusted_processes</code>, <code>known_devices</code>, <code>ip_intel_cache</code>, <code>security_events</code>) declaran <code>STRICT</code> para validación estricta de tipos.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_3">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_3"  onchange="toggleItem('chk_3_3', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_3">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_3" checked onchange="toggleItem('chk_3_3', 3)">
         <div class="item-content"><span class="item-bold">Claves naturales e índices adecuados</span><span>Verificar índices <code>idx_known_devices_ip</code> y <code>idx_security_events_last_seen</code> y unicidad en <code>alert_key</code> para deduplicación mediante <code>ON CONFLICT ... DO UPDATE</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_4">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_4"  onchange="toggleItem('chk_3_4', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_4">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_4" checked onchange="toggleItem('chk_3_4', 3)">
         <div class="item-content"><span class="item-bold">Preservación de alias de dispositivos</span><span>Confirmar que <code>upsert_device</code> nunca sobrescribe <code>custom_name</code> ni <code>trust_state</code> cuando cambia la IP DHCP de una MAC ya registrada.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_5">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_5"  onchange="toggleItem('chk_3_5', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_5">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_5" checked onchange="toggleItem('chk_3_5', 3)">
         <div class="item-content"><span class="item-bold">Expiración TTL de caché IP</span><span>Confirmar que <code>load_valid_ip_intel</code> filtra entradas vencidas (&gt; 7 días) y evita consultas redundantes a <code>ipwho.is</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_6">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_6"  onchange="toggleItem('chk_3_6', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_6">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_6" checked onchange="toggleItem('chk_3_6', 3)">
         <div class="item-content"><span class="item-bold">Cero exposición de DB en Git ni en el <code>.exe</code></span><span>Verificar que <code>rustnood.db</code>, <code>rustnood.db-wal</code> y <code>rustnood.db-shm</code> figuran en <code>.gitignore</code>.</span></div>
       </label><div class="item-section">Hallazgos de la medición</div>
-      <label class="checklist-item " id="label_chk_3_7">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_7"  onchange="toggleItem('chk_3_7', 3)">
+      <label class="checklist-item item-checked" id="label_chk_3_7">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_7" checked onchange="toggleItem('chk_3_7', 3)">
         <div class="item-content"><span class="item-bold">Dividir <code>src/storage/db.rs</code> (666 lín — Crítico)</span><span>separar migraciones/conexión (<code>src/storage/db.rs</code>) de los repositorios por entidad (<code>devices_repo.rs</code>, <code>events_repo.rs</code>, <code>intel_repo.rs</code>) para bajar de 400 líneas por archivo.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">05</span><h2 class="card-title">05 — Integraciones Externas y Contrato <code>agent_bridge</code></h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_4">0 / 6</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_4" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_4">6 / 6</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_4" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items"><div class="item-section">Integraciones Salientes Opt-in (ISP y GeoIP)</div>
-      <label class="checklist-item " id="label_chk_4_0">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_0"  onchange="toggleItem('chk_4_0', 4)">
+      <label class="checklist-item item-checked" id="label_chk_4_0">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_0" checked onchange="toggleItem('chk_4_0', 4)">
         <div class="item-content"><span class="item-bold">Timeouts explícitos en todas las llamadas HTTP</span><span>Confirmar en <code>src/monitor/network.rs</code> y <code>src/monitor/ip_intel.rs</code> que <code>ureq::Agent</code> configura <code>timeout_global</code> (≤ 5 s) y nunca bloquea el hilo principal.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_4_1">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_1"  onchange="toggleItem('chk_4_1', 4)">
+      <label class="checklist-item item-checked" id="label_chk_4_1">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_1" checked onchange="toggleItem('chk_4_1', 4)">
         <div class="item-content"><span class="item-bold">Fallback y diagnóstico visible de ISP</span><span>Verificar que <code>fetch_public_isp_blocking</code> intenta <code>https://ipwho.is/</code> con fallback a <code>https://ipapi.co/json/</code> y propaga <code>public_isp_error</code> a la UI cuando hay proxy o bloqueo corporativo.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_4_2">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_2"  onchange="toggleItem('chk_4_2', 4)">
+      <label class="checklist-item item-checked" id="label_chk_4_2">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_2" checked onchange="toggleItem('chk_4_2', 4)">
         <div class="item-content"><span class="item-bold">Rate-limit estricto en GeoIP</span><span>Confirmar en <code>src/monitor/ip_intel.rs</code> que las consultas públicas respetan mínimo 1 segundo entre peticiones (<code>1 req/s</code>) y excluyen IPs privadas/CGNAT/loopback.</span></div>
       </label><div class="item-section">Contrato <code>agent_bridge</code> (Fase 2 — Agente IA)</div>
-      <label class="checklist-item " id="label_chk_4_3">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_3"  onchange="toggleItem('chk_4_3', 4)">
+      <label class="checklist-item item-checked" id="label_chk_4_3">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_3" checked onchange="toggleItem('chk_4_3', 4)">
         <div class="item-content"><span class="item-bold">Retrocompatibilidad de <code>SecurityEvent</code></span><span>Confirmar uso de <code>#[serde(default)]</code> en campos nuevos (<code>alert_key</code>, <code>occurrences</code>, <code>service_name</code>, <code>advice</code>, <code>firewall_protected</code>) para no romper consumidores JSONL previos.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_4_4">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_4"  onchange="toggleItem('chk_4_4', 4)">
+      <label class="checklist-item item-checked" id="label_chk_4_4">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_4" checked onchange="toggleItem('chk_4_4', 4)">
         <div class="item-content"><span class="item-bold">Test de serialización round-trip</span><span>Verificar prueba unitaria <code>security_event_roundtrip_json</code> en <code>src/agent_bridge/schema.rs</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_4_5">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_5"  onchange="toggleItem('chk_4_5', 4)">
+      <label class="checklist-item item-checked" id="label_chk_4_5">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_5" checked onchange="toggleItem('chk_4_5', 4)">
         <div class="item-content"><span class="item-bold">OpenAPI / Scalar</span><span>*No aplica actualmente* (RustNood no expone API HTTP propia; si en Fase 2 expone una API local para el Agente IA, se documentará con OpenAPI + Scalar).</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">06</span><h2 class="card-title">06 — Testing y Calidad de Código (<code>cargo test</code> / <code>clippy</code>)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_5">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_5" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_5">4 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_5" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_5_0">
-        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_0"  onchange="toggleItem('chk_5_0', 5)">
+      <label class="checklist-item item-checked" id="label_chk_5_0">
+        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_0" checked onchange="toggleItem('chk_5_0', 5)">
         <div class="item-content"><span class="item-bold">Suite unitaria completa verde</span><span>Ejecutar <code>cargo test</code> y confirmar 100 % de pruebas aprobadas (incluyendo <code>storage::db</code>, <code>guardian::ports_db</code>, <code>guardian::firewall_advisor</code>, <code>guardian::engine</code>, <code>monitor::connections</code>, <code>monitor::firewall_drops</code>, <code>monitor::lan_scanner</code>, <code>monitor::oui_db</code>).</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_5_1">
-        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_1"  onchange="toggleItem('chk_5_1', 5)">
+      <label class="checklist-item item-checked" id="label_chk_5_1">
+        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_1" checked onchange="toggleItem('chk_5_1', 5)">
         <div class="item-content"><span class="item-bold">Pruebas SQLite aisladas en memoria</span><span>Verificar que todos los tests de <code>src/storage/db.rs</code> usan <code>Connection::open_in_memory()</code> sin crear ni mutar <code>rustnood.db</code> en disco.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_5_2">
-        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_2"  onchange="toggleItem('chk_5_2', 5)">
+      <label class="checklist-item item-checked" id="label_chk_5_2">
+        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_2" checked onchange="toggleItem('chk_5_2', 5)">
         <div class="item-content"><span class="item-bold">Prueba de integración <code>--headless</code></span><span>Ejecutar <code>cargo run -- --headless --ticks 3</code> y confirmar que arranca sin errores, lee reglas del Firewall, descubre vecinos ARP y genera métricas reales.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_5_3">
-        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_3"  onchange="toggleItem('chk_5_3', 5)">
+      <label class="checklist-item item-checked" id="label_chk_5_3">
+        <input type="checkbox" class="chk-item" data-cat="5" id="chk_5_3" checked onchange="toggleItem('chk_5_3', 5)">
         <div class="item-content"><span class="item-bold">Análisis estático <code>cargo clippy</code></span><span>Ejecutar <code>cargo clippy --all-targets</code> y resolver o justificar los warnings de código muerto / rendimiento (<code>redundant_clone</code>, <code>large_enum_variant</code>, <code>needless_collect</code>).</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">07</span><h2 class="card-title">07 — Código Muerto, Legado y Limpieza</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_6">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_6" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_6">4 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_6" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_6_0">
-        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_0"  onchange="toggleItem('chk_6_0', 6)">
+      <label class="checklist-item item-checked" id="label_chk_6_0">
+        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_0" checked onchange="toggleItem('chk_6_0', 6)">
         <div class="item-content"><span class="item-bold">Eliminar código legado de <code>src/guardian/rules.rs</code></span><span><code>exposed_port_severity</code> y <code>exposed_port_reason</code> fueron reemplazados por <code>ports_db.rs</code> y generan warnings <code>dead_code</code>; eliminar el módulo obsoleto o integrarlo limpiamente.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_6_1">
-        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_1"  onchange="toggleItem('chk_6_1', 6)">
+      <label class="checklist-item item-checked" id="label_chk_6_1">
+        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_1" checked onchange="toggleItem('chk_6_1', 6)">
         <div class="item-content"><span class="item-bold">Resolver los 10 warnings del compilador</span><span>Limpiar campos/métodos sin uso reportados por <code>rustc</code> (<code>LanDevice::{first_seen, last_seen}</code>, <code>ActiveAlert::first_seen</code>, <code>PortIntel::description</code>, <code>ExposureKind::label</code>, <code>SecurityStatus::label</code>, <code>Storage::get_setting</code>) mostrándolos en la UI o eliminándolos si son redundantes.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_6_2">
-        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_2"  onchange="toggleItem('chk_6_2', 6)">
+      <label class="checklist-item item-checked" id="label_chk_6_2">
+        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_2" checked onchange="toggleItem('chk_6_2', 6)">
         <div class="item-content"><span class="item-bold">Limpieza de <code>reglas.md</code></span><span>Revisar si las notas de diseño ya implementadas en <code>reglas.md</code> deben archivarse en <code>docs/</code> o resumirse en <code>README.md</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_6_3">
-        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_3"  onchange="toggleItem('chk_6_3', 6)">
+      <label class="checklist-item item-checked" id="label_chk_6_3">
+        <input type="checkbox" class="chk-item" data-cat="6" id="chk_6_3" checked onchange="toggleItem('chk_6_3', 6)">
         <div class="item-content"><span class="item-bold">Sin archivos temporales versionados</span><span>Confirmar que <code>rustnood.db*</code>, <code>rustnood_events.jsonl</code> y <code>/target/</code> permanecen ignorados en <code>.gitignore</code>.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">08</span><h2 class="card-title">08 — Compilación, Empaquetado y Entorno (<code>.exe</code> Portable)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_7">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_7" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_7">3 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_7" style="width:75%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_7_0">
-        <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_0"  onchange="toggleItem('chk_7_0', 7)">
+      <label class="checklist-item item-checked" id="label_chk_7_0">
+        <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_0" checked onchange="toggleItem('chk_7_0', 7)">
         <div class="item-content"><span class="item-bold">Aislamiento total de QA en el binario (obligatorio)</span><span>Confirmar que <code>Cargo.toml</code> declara <code>exclude = ["qa/", ".agents/", "skills-lock.json", "reglas.md"]</code> y que ningún archivo de <code>src/</code> incrusta recursos de <code>qa/</code>.</span></div>
       </label>
       <label class="checklist-item " id="label_chk_7_1">
         <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_1"  onchange="toggleItem('chk_7_1', 7)">
         <div class="item-content"><span class="item-bold">Compilación Release limpia</span><span>Ejecutar <code>cargo build --release</code> y verificar generación de <code>target/release/rustnood.exe</code> sin ventana de consola (<code>#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]</code>) con <code>lto = true</code>, <code>opt-level = "s"</code> y <code>strip = true</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_7_2">
-        <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_2"  onchange="toggleItem('chk_7_2', 7)">
+      <label class="checklist-item item-checked" id="label_chk_7_2">
+        <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_2" checked onchange="toggleItem('chk_7_2', 7)">
         <div class="item-content"><span class="item-bold">Portabilidad SQLite <code>bundled</code></span><span>Confirmar que <code>rustnood.exe</code> no exige <code>sqlite3.dll</code> externa en la máquina destino gracias a <code>rusqlite</code> con feature <code>bundled</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_7_3">
-        <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_3"  onchange="toggleItem('chk_7_3', 7)">
+      <label class="checklist-item item-checked" id="label_chk_7_3">
+        <input type="checkbox" class="chk-item" data-cat="7" id="chk_7_3" checked onchange="toggleItem('chk_7_3', 7)">
         <div class="item-content"><span class="item-bold">Compatibilidad Windows y Linux</span><span>Verificar compilación condicional <code>#[cfg(windows)]</code> / <code>#[cfg(not(windows))]</code> en <code>network.rs</code>, <code>firewall_advisor.rs</code>, <code>firewall_drops.rs</code> y <code>lan_scanner.rs</code>.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">09</span><h2 class="card-title">09 — Control de Versiones (Git)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_8">0 / 3</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_8" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_8">2 / 3</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_8" style="width:67%"></div></div></div>
     </div>
     <div class="card-warning-banner">⚠️ <strong>Sin tags de versión</strong> en el repositorio.</div>
     
@@ -562,38 +574,38 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
         <input type="checkbox" class="chk-item" data-cat="8" id="chk_8_0"  onchange="toggleItem('chk_8_0', 8)">
         <div class="item-content"><span class="item-bold">Etiquetar releases con Git tags (0 tags actuales)</span><span>Crear tags semánticos (ej. <code>v0.1.0</code>, <code>v0.2.0</code>) al cerrar cada hito validado por QA.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_8_1">
-        <input type="checkbox" class="chk-item" data-cat="8" id="chk_8_1"  onchange="toggleItem('chk_8_1', 8)">
+      <label class="checklist-item item-checked" id="label_chk_8_1">
+        <input type="checkbox" class="chk-item" data-cat="8" id="chk_8_1" checked onchange="toggleItem('chk_8_1', 8)">
         <div class="item-content"><span class="item-bold">Mantener 100 % de commits convencionales</span><span>Continuar usando prefijos <code>feat:</code>, <code>fix:</code>, <code>refactor:</code>, <code>docs:</code>, <code>test:</code>, <code>chore:</code> (actualmente 100 % en los últimos commits).</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_8_2">
-        <input type="checkbox" class="chk-item" data-cat="8" id="chk_8_2"  onchange="toggleItem('chk_8_2', 8)">
+      <label class="checklist-item item-checked" id="label_chk_8_2">
+        <input type="checkbox" class="chk-item" data-cat="8" id="chk_8_2" checked onchange="toggleItem('chk_8_2', 8)">
         <div class="item-content"><span class="item-bold">No subir archivos binarios ni temporales</span><span>Verificar <code>git status</code> antes de cada commit para evitar incluir <code>target/</code>, <code>rustnood.db*</code> o <code>rustnood_events.jsonl</code>.</span></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">10</span><h2 class="card-title">10 — Documentación del Proyecto</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_9">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_9" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_9">4 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_9" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_9_0">
-        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_0"  onchange="toggleItem('chk_9_0', 9)">
+      <label class="checklist-item item-checked" id="label_chk_9_0">
+        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_0" checked onchange="toggleItem('chk_9_0', 9)">
         <div class="item-content"><span class="item-bold">Actualizar <code>README.md</code> con los nuevos módulos</span><span>Documentar la estructura real actual (<code>src/storage/db.rs</code>, <code>ports_db.rs</code>, <code>firewall_advisor.rs</code>, <code>ip_intel.rs</code>, <code>firewall_drops.rs</code>, <code>lan_scanner.rs</code>, <code>oui_db.rs</code>, <code>lan_view.rs</code>, <code>firewall_view.rs</code>).</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_9_1">
-        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_1"  onchange="toggleItem('chk_9_1', 9)">
+      <label class="checklist-item item-checked" id="label_chk_9_1">
+        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_1" checked onchange="toggleItem('chk_9_1', 9)">
         <div class="item-content"><span class="item-bold">Documentar modos de operación (Pasivo vs Activo Opt-in)</span><span>Explicar en <code>README.md</code> qué funciona con Modo Institucional Estricto activado (ARP pasivo, Firewall en Registro, sockets) y qué se habilita al desactivarlo (ISP público, GeoIP <code>1 req/s</code>, escaneo <code>/24</code>).</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_9_2">
-        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_2"  onchange="toggleItem('chk_9_2', 9)">
+      <label class="checklist-item item-checked" id="label_chk_9_2">
+        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_2" checked onchange="toggleItem('chk_9_2', 9)">
         <div class="item-content"><span class="item-bold">Documentar flujo rápido de desarrollo</span><span>Incluir en <code>README.md</code> el uso de <code>cargo check</code>, <code>cargo test</code>, <code>cargo run</code> y <code>cargo build --release</code>.</span></div>
       </label>
-      <label class="checklist-item " id="label_chk_9_3">
-        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_3"  onchange="toggleItem('chk_9_3', 9)">
+      <label class="checklist-item item-checked" id="label_chk_9_3">
+        <input type="checkbox" class="chk-item" data-cat="9" id="chk_9_3" checked onchange="toggleItem('chk_9_3', 9)">
         <div class="item-content"><span class="item-bold">Documentar habilitación opcional de <code>pfirewall.log</code></span><span>Explicar el comando <code>netsh advfirewall set allprofiles logging droppedconnections enable</code> para ver intentos bloqueados en vivo.</span></div>
       </label></div>
   </div>
@@ -604,7 +616,7 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
   </div>
 </div>
 <script>
-const total=63;let checked=0;
+const total=63;let checked=61;
 function toggleItem(id,cat){
   const chk=document.getElementById(id);document.getElementById('label_'+id).classList.toggle('item-checked',chk.checked);
   checked+=chk.checked?1:-1;
@@ -622,9 +634,9 @@ function applyFilter(ev,mode){
     it.style.display=mode==='all'||(mode==='checked'&&c)||(mode==='pending'&&!c)?'flex':'none';});
 }
 function copySummaryText(){
-  const extra="\n• Archivos sobre umbral: 9\n• Accesos directos a datos en controladores: 0";
+  const extra="\n• Archivos sobre umbral: 5\n• Accesos directos a datos en controladores: 0";
   const t="📋 [QA RustNood] Caja Blanca\n• Puntos de control: "+total+"\n• Cumplidos: "+checked+"\n• Pendientes: "+(total-checked)+
-    extra+"\n• Hallazgos AUD abiertos: 6\n• Conformidad: "+document.getElementById('kpiPercent').innerText+"\nGenerado: 2026-12-29";
+    extra+"\n• Hallazgos AUD abiertos: 1\n• Conformidad: "+document.getElementById('kpiPercent').innerText+"\nGenerado: 2026-12-29";
   navigator.clipboard.writeText(t).then(()=>alert('✅ Resumen copiado al portapapeles.'));
 }
 </script></body></html>

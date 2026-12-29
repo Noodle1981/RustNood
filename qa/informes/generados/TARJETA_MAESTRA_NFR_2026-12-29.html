@@ -59,13 +59,13 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
   </div>
   <div class="kpi-row">
     <div class="kpi-card k-o"><div class="kpi-number">19</div><div class="kpi-label">Puntos de control</div></div>
-    <div class="kpi-card k-g"><div class="kpi-number" id="kpiChecked">0</div><div class="kpi-label">Cumplidos</div></div>
-    <div class="kpi-card"><div class="kpi-number" id="kpiPending">19</div><div class="kpi-label">Pendientes</div></div>
+    <div class="kpi-card k-g"><div class="kpi-number" id="kpiChecked">16</div><div class="kpi-label">Cumplidos</div></div>
+    <div class="kpi-card"><div class="kpi-number" id="kpiPending">3</div><div class="kpi-label">Pendientes</div></div>
     <div class="kpi-card k-r"><div class="kpi-number">0</div><div class="kpi-label">Reportados · 0 bloq. · 0 sin evid.</div></div>
-    <div class="kpi-card k-b"><div class="kpi-number" id="kpiPercent">0.0%</div><div class="kpi-label">Conformidad</div></div>
+    <div class="kpi-card k-b"><div class="kpi-number" id="kpiPercent">84.2%</div><div class="kpi-label">Conformidad</div></div>
   </div>
-  <div class="progress-section"><div class="progress-info"><span>Estado global de conformidad</span><span id="progressLabel">0.0% completado</span></div>
-    <div class="progress-bg"><div class="progress-fill" id="mainProgressBar" style="width:0.0%"></div></div></div>
+  <div class="progress-section"><div class="progress-info"><span>Estado global de conformidad</span><span id="progressLabel">84.2% completado</span></div>
+    <div class="progress-bg"><div class="progress-fill" id="mainProgressBar" style="width:84.2%"></div></div></div>
   
   
   <div class="filter-bar">
@@ -77,127 +77,127 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">01</span><h2 class="card-title">11 — Concurrencia e Idempotencia (Motor Tokio y UI)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_0">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_0" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_0">3 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_0" style="width:75%"></div></div></div>
     </div>
     
     
     <div class="checklist-items"><div class="item-section">Operaciones concurrentes en ejecución</div>
       <label class="checklist-item " id="label_chk_0_0">
         <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_0"  onchange="toggleItem('chk_0_0', 0)">
-        <div class="item-content"><span class="item-bold">Escaneo LAN <code>/24</code> no congela la UI ni duplica tareas</span><span>Pulsar repetidas veces "Escanear subred /24" mientras hay un escaneo en curso ignora peticiones extra (<code>lan_state.scanning == true</code>) y la UI sigue respondiendo a 60 fps.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+        <div class="item-content"><span class="item-bold">Escaneo LAN <code>/24</code> no congela la UI ni duplica tareas</span><span>Pulsar repetidas veces "Escanear subred /24" mientras hay un escaneo en curso ignora peticiones extra (<code>lan_state.scanning == true</code>) y la UI sigue respondiendo a 60 fps.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 (requiere verificación visual manual en GUI `cargo run` con Modo Estricto desactivado)</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_1">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_1"  onchange="toggleItem('chk_0_1', 0)">
-        <div class="item-content"><span class="item-bold">Deduplicación de alertas ante ticks repetidos</span><span>Mantener un puerto expuesto abierto durante &gt; 120 segundos genera exactamente 1 evento JSON en <code>rustnood_events.jsonl</code> y 1 fila en <code>security_events</code> (incrementando <code>occurrences</code>), sin duplicar alertas.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_0_1">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_1" checked onchange="toggleItem('chk_0_1', 0)">
+        <div class="item-content"><span class="item-bold">Deduplicación de alertas ante ticks repetidos</span><span>Mantener un puerto expuesto abierto durante &gt; 120 segundos genera exactamente 1 evento JSON en <code>rustnood_events.jsonl</code> y 1 fila en <code>security_events</code> (incrementando <code>occurrences</code>), sin duplicar alertas.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_11_stateful_dedup_across_repeated_ticks_persists_single_row` (`ok`, 130s simulados → 1 fila en SQLite) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_2">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_2"  onchange="toggleItem('chk_0_2', 0)">
-        <div class="item-content"><span class="item-bold">Consultas ISP y GeoIP sin tormenta de peticiones</span><span>Cambiar el Modo Institucional Estricto o abrir decenas de conexiones salientes simultáneas respeta la cola <code>1 req/s</code> en <code>ip_intel</code> y evita consultas duplicadas para la misma IP.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_0_2">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_2" checked onchange="toggleItem('chk_0_2', 0)">
+        <div class="item-content"><span class="item-bold">Consultas ISP y GeoIP sin tormenta de peticiones</span><span>Cambiar el Modo Institucional Estricto o abrir decenas de conexiones salientes simultáneas respeta la cola <code>1 req/s</code> en <code>ip_intel</code> y evita consultas duplicadas para la misma IP.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `storage::db::tests::ip_intel_cache_respects_ttl` (`ok`) + verificación `in_flight` + throttle `1 req/s` en `src/monitor/ip_intel.rs` + log `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log` (150 sockets sin bloqueos)</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_0_3">
-        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_3"  onchange="toggleItem('chk_0_3', 0)">
-        <div class="item-content"><span class="item-bold">Acceso concurrente a SQLite sin <code>SQLITE_BUSY</code></span><span>Ejecutar simultáneamente registro de dispositivo LAN, marcado de proceso confiable y escritura de caché <code>ip_intel</code> no produce fallos ni pérdida de escritura (WAL + <code>busy_timeout = 5000</code>).</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_0_3">
+        <input type="checkbox" class="chk-item" data-cat="0" id="chk_0_3" checked onchange="toggleItem('chk_0_3', 0)">
+        <div class="item-content"><span class="item-bold">Acceso concurrente a SQLite sin <code>SQLITE_BUSY</code></span><span>Ejecutar simultáneamente registro de dispositivo LAN, marcado de proceso confiable y escritura de caché <code>ip_intel</code> no produce fallos ni pérdida de escritura (WAL + <code>busy_timeout = 5000</code>).</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_11_sqlite_wal_concurrent_writes_without_busy` (`ok`, 8 hilos × 15 escrituras = 120 registros concurrentes, 0 `SQLITE_BUSY`) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">02</span><h2 class="card-title">12 — Integridad de Datos y Persistencia (<code>rustnood.db</code>)</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_1">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_1" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_1">4 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_1" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_1_0">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_0"  onchange="toggleItem('chk_1_0', 1)">
-        <div class="item-content"><span class="item-bold">Persistencia de dispositivos LAN al reiniciar</span><span>Registrar un alias personalizado (ej. "Router Principal") y estado <code>Confiable</code> en la pestaña <strong>Red Local (LAN)</strong>, cerrar RustNood y volver a abrirlo: el alias, tipo y confianza permanecen intactos.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_1_0">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_0" checked onchange="toggleItem('chk_1_0', 1)">
+        <div class="item-content"><span class="item-bold">Persistencia de dispositivos LAN al reiniciar</span><span>Registrar un alias personalizado (ej. "Router Principal") y estado <code>Confiable</code> en la pestaña <strong>Red Local (LAN)</strong>, cerrar RustNood y volver a abrirlo: el alias, tipo y confianza permanecen intactos.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_12_persistence_across_restart_and_dhcp_change` (`ok`, cierre y reapertura real de SQLite en disco) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_1">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_1"  onchange="toggleItem('chk_1_1', 1)">
-        <div class="item-content"><span class="item-bold">Preservación de alias ante cambio de IP (DHCP)</span><span>Actualizar la IP de una MAC ya registrada mediante re-escaneo no borra ni sobrescribe <code>custom_name</code> ni <code>trust_state</code>.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_1_1">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_1" checked onchange="toggleItem('chk_1_1', 1)">
+        <div class="item-content"><span class="item-bold">Preservación de alias ante cambio de IP (DHCP)</span><span>Actualizar la IP de una MAC ya registrada mediante re-escaneo no borra ni sobrescribe <code>custom_name</code> ni <code>trust_state</code>.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_12_persistence_across_restart_and_dhcp_change` (`ok`, cambio `192.168.100.1 -&gt; 192.168.100.254` conserva `"Router Principal"` y `Trusted`) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_2">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_2"  onchange="toggleItem('chk_1_2', 1)">
-        <div class="item-content"><span class="item-bold">Persistencia de lista blanca y preferencias de UI</span><span>Marcar un proceso como <code>Confiable</code>, cambiar tema (Claro/Oscuro) y flags de agrupación/filtro, reiniciar la app y confirmar que todo se restaura exactamente igual.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_1_2">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_2" checked onchange="toggleItem('chk_1_2', 1)">
+        <div class="item-content"><span class="item-bold">Persistencia de lista blanca y preferencias de UI</span><span>Marcar un proceso como <code>Confiable</code>, cambiar tema (Claro/Oscuro) y flags de agrupación/filtro, reiniciar la app y confirmar que todo se restaura exactamente igual.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_12_persistence_across_restart_and_dhcp_change` (`ok`, restaura `theme=dark`, `group_processes=true` y `trusted_processes` tras reapertura) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_1_3">
-        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_3"  onchange="toggleItem('chk_1_3', 1)">
-        <div class="item-content"><span class="item-bold">Detección de alteración de binario (<code>SHA-256</code>)</span><span>Si un ejecutable previamente guardado en <code>trusted_processes</code> cambia su contenido en disco, el Guardián emite alerta <code>Crítica</code> (<code>BinaryTampered</code>).</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_1_3">
+        <input type="checkbox" class="chk-item" data-cat="1" id="chk_1_3" checked onchange="toggleItem('chk_1_3', 1)">
+        <div class="item-content"><span class="item-bold">Detección de alteración de binario (<code>SHA-256</code>)</span><span>Si un ejecutable previamente guardado en <code>trusted_processes</code> cambia su contenido en disco, el Guardián emite alerta <code>Crítica</code> (<code>BinaryTampered</code>).</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_12_detects_real_disk_binary_sha256_tampering` (`ok`, alteración real de archivo en disco dispara `EventKind::BinaryTampered` `Critical`) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">03</span><h2 class="card-title">13 — Reglas Críticas del Guardián y Clasificación de Red</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_2">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_2" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_2">4 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_2" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_2_0">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_0"  onchange="toggleItem('chk_2_0', 2)">
-        <div class="item-content"><span class="item-bold">Modo Institucional Estricto = 0 tráfico externo no autorizado</span><span>Con Modo Institucional Estricto activado, RustNood no dispara peticiones HTTPS a <code>ipwho.is</code>/<code>ipapi.co</code> y deshabilita el botón de escaneo activo <code>/24</code>.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_2_0">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_0" checked onchange="toggleItem('chk_2_0', 2)">
+        <div class="item-content"><span class="item-bold">Modo Institucional Estricto = 0 tráfico externo no autorizado</span><span>Con Modo Institucional Estricto activado, RustNood no dispara peticiones HTTPS a <code>ipwho.is</code>/<code>ipapi.co</code> y deshabilita el botón de escaneo activo <code>/24</code>.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log` (`Modo estricto: true`, 0 peticiones HTTP externas en 5 ticks) + guardas en `src/core/cmd_handler.rs` y `src/monitor/ip_intel.rs`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_1">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_1"  onchange="toggleItem('chk_2_1', 2)">
-        <div class="item-content"><span class="item-bold">Reducción de falsos positivos (Chrome / Windows Firewall)</span><span>Los puertos UDP <code>5353</code>/efímeros de Chrome y puertos <code>0.0.0.0</code> bloqueados por defecto por el Firewall de Windows se degradan a <code>INFO</code> / <code>PROTEGIDO FW</code> sin disparar alertas críticas falsas.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_2_1">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_1" checked onchange="toggleItem('chk_2_1', 2)">
+        <div class="item-content"><span class="item-bold">Reducción de falsos positivos (Chrome / Windows Firewall)</span><span>Los puertos UDP <code>5353</code>/efímeros de Chrome y puertos <code>0.0.0.0</code> bloqueados por defecto por el Firewall de Windows se degradan a <code>INFO</code> / <code>PROTEGIDO FW</code> sin disparar alertas críticas falsas.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_13_and_14_firewall_non_admin_and_false_positive_reduction` (`ok`) + `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log` (49 reglas Allow, 8 expuestos reales, 0 falsas alertas)</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_2">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_2"  onchange="toggleItem('chk_2_2', 2)">
-        <div class="item-content"><span class="item-bold">Escalamiento inmediato ante binarios en <code>Downloads</code> / <code>Temp</code> o falso <code>svchost.exe</code></span><span>Un socket abierto por un ejecutable desde <code>\Downloads\</code> o <code>\Temp\</code> escala a <code>CRÍTICO</code> aunque use un puerto común.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_2_2">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_2" checked onchange="toggleItem('chk_2_2', 2)">
+        <div class="item-content"><span class="item-bold">Escalamiento inmediato ante binarios en <code>Downloads</code> / <code>Temp</code> o falso <code>svchost.exe</code></span><span>Un socket abierto por un ejecutable desde <code>\Downloads\</code> o <code>\Temp\</code> escala a <code>CRÍTICO</code> aunque use un puerto común.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_13_and_14_firewall_non_admin_and_false_positive_reduction` + `guardian::ports_db::tests::downloads_path_and_spoofed_svchost_escalate_to_critical` (`ok`) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_2_3">
-        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_3"  onchange="toggleItem('chk_2_3', 2)">
-        <div class="item-content"><span class="item-bold">Clasificación precisa de dirección (<code>⬅ ENTRANTE</code> vs <code>➡ SALIENTE</code> vs <code>ESCUCHANDO</code>)</span><span>Las conexiones salientes a navegadores/YouTube aparecen como <code>➡ SALIENTE</code> con IP remota/dominio visible y los puertos en escucha como <code>ESCUCHANDO</code>.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_2_3">
+        <input type="checkbox" class="chk-item" data-cat="2" id="chk_2_3" checked onchange="toggleItem('chk_2_3', 2)">
+        <div class="item-content"><span class="item-bold">Clasificación precisa de dirección (<code>⬅ ENTRANTE</code> vs <code>➡ SALIENTE</code> vs <code>ESCUCHANDO</code>)</span><span>Las conexiones salientes a navegadores/YouTube aparecen como <code>➡ SALIENTE</code> con IP remota/dominio visible y los puertos en escucha como <code>ESCUCHANDO</code>.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `monitor::connections::tests::classifies_inbound_outbound_and_listening` (`ok`) + captura en vivo de 147–150 sockets en `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log`</span></div></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">04</span><h2 class="card-title">14 — Privilegios del Sistema Operativo y Seguridad sin Admin</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_3">0 / 3</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_3" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_3">3 / 3</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_3" style="width:100%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
-      <label class="checklist-item " id="label_chk_3_0">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_0"  onchange="toggleItem('chk_3_0', 3)">
-        <div class="item-content"><span class="item-bold">Ejecución completa como usuario estándar (sin Administrador)</span><span>Abrir RustNood sin elevar privilegios y confirmar lectura de conexiones, perfiles y reglas del Firewall desde Registro (<code>HKLM</code>), tabla ARP pasiva y latencia (ICMP o fallback TCP).</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_3_0">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_0" checked onchange="toggleItem('chk_3_0', 3)">
+        <div class="item-content"><span class="item-bold">Ejecución completa como usuario estándar (sin Administrador)</span><span>Abrir RustNood sin elevar privilegios y confirmar lectura de conexiones, perfiles y reglas del Firewall desde Registro (<code>HKLM</code>), tabla ARP pasiva y latencia (ICMP o fallback TCP).</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_13_and_14_firewall_non_admin_and_false_positive_reduction` (`ok`) + `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log` (49 reglas Allow, ARP pasivo 2 equipos, Ping ICMP 25–29 ms sin elevar)</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_1">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_1"  onchange="toggleItem('chk_3_1', 3)">
-        <div class="item-content"><span class="item-bold">Degradación elegante sin acceso a <code>pfirewall.log</code></span><span>Cuando <code>C:\Windows\System32\LogFiles\Firewall\pfirewall.log</code> no existe o devuelve <code>PermissionDenied</code>, la pestaña <strong>Firewall</strong> muestra la guía clara con el comando <code>netsh</code> copiable sin crashear ni bloquear la app.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_3_1">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_1" checked onchange="toggleItem('chk_3_1', 3)">
+        <div class="item-content"><span class="item-bold">Degradación elegante sin acceso a <code>pfirewall.log</code></span><span>Cuando <code>C:\Windows\System32\LogFiles\Firewall\pfirewall.log</code> no existe o devuelve <code>PermissionDenied</code>, la pestaña <strong>Firewall</strong> muestra la guía clara con el comando <code>netsh</code> copiable sin crashear ni bloquear la app.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_13_and_14_firewall_non_admin_and_false_positive_reduction` (`ok`, `FirewallDropTailer::poll()` devuelve `FileNotFound` sin pánico) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_3_2">
-        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_2"  onchange="toggleItem('chk_3_2', 3)">
-        <div class="item-content"><span class="item-bold">Procesos protegidos del kernel sin fallo</span><span>Cuando <code>sysinfo</code> no puede leer la ruta <code>.exe</code> de procesos del sistema (<code>PID 4</code>, <code>lsass.exe</code>, <code>services.exe</code>), RustNood los muestra limpiamente sin panics ni falsos positivos de suplantación.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_3_2">
+        <input type="checkbox" class="chk-item" data-cat="3" id="chk_3_2" checked onchange="toggleItem('chk_3_2', 3)">
+        <div class="item-content"><span class="item-bold">Procesos protegidos del kernel sin fallo</span><span>Cuando <code>sysinfo</code> no puede leer la ruta <code>.exe</code> de procesos del sistema (<code>PID 4</code>, <code>lsass.exe</code>, <code>services.exe</code>), RustNood los muestra limpiamente sin panics ni falsos positivos de suplantación.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_13_and_14_firewall_non_admin_and_false_positive_reduction` (`ok`) + ejecución real sobre 150 sockets del sistema en `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log`</span></div></div>
       </label></div>
   </div>
   <div class="card-area">
     <div class="card-header">
       <div class="card-title-group"><span class="card-badge-num">05</span><h2 class="card-title">15 — Operación, Resiliencia y Recuperación</h2></div>
-      <div class="card-progress-wrap"><span class="card-counter" id="counter_4">0 / 4</span>
-        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_4" style="width:0%"></div></div></div>
+      <div class="card-progress-wrap"><span class="card-counter" id="counter_4">2 / 4</span>
+        <div class="mini-progress-bar"><div class="mini-progress-fill" id="progress_4" style="width:50%"></div></div></div>
     </div>
     
     
     <div class="checklist-items">
       <label class="checklist-item " id="label_chk_4_0">
         <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_0"  onchange="toggleItem('chk_4_0', 4)">
-        <div class="item-content"><span class="item-bold">Resiliencia sin conexión a Internet o tras proxy corporativo</span><span>Desconectar Wi-Fi/Ethernet o bloquear <code>ipwho.is</code>/<code>ipapi.co</code>; RustNood sigue monitoreando la red local, muestra el motivo del error de ISP en la tarjeta de <strong>Rendimiento</strong> y reintenta automáticamente cada 60 s.</span><div class="item-meta"><span class="tag sev-alta">Alta</span></div></div>
+        <div class="item-content"><span class="item-bold">Resiliencia sin conexión a Internet o tras proxy corporativo</span><span>Desconectar Wi-Fi/Ethernet o bloquear <code>ipwho.is</code>/<code>ipapi.co</code>; RustNood sigue monitoreando la red local, muestra el motivo del error de ISP en la tarjeta de <strong>Rendimiento</strong> y reintenta automáticamente cada 60 s.</span><div class="item-meta"><span class="tag sev-alta">Alta</span> <span class="tag tag-evid">📎 (requiere prueba manual desconectando Wi-Fi/Ethernet en la PC del usuario)</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_4_1">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_1"  onchange="toggleItem('chk_4_1', 4)">
-        <div class="item-content"><span class="item-bold">Recuperación ante <code>rustnood.db</code> borrada o nueva</span><span>Eliminar <code>rustnood.db</code> y abrir la aplicación; se recrea el esquema completo (<code>PRAGMA user_version = 1</code>) sin errores.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_4_1">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_1" checked onchange="toggleItem('chk_4_1', 4)">
+        <div class="item-content"><span class="item-bold">Recuperación ante <code>rustnood.db</code> borrada o nueva</span><span>Eliminar <code>rustnood.db</code> y abrir la aplicación; se recrea el esquema completo (<code>PRAGMA user_version = 1</code>) sin errores.</span><div class="item-meta"><span class="tag sev-crit">Crítica</span> <span class="tag tag-evid">📎 `nfr_tests::nfr_15_recovery_when_database_deleted` (`ok`, borrado físico y recreación limpia de tablas `STRICT`) — log `qa/nfr-caja-negra/evidencia/nfr-automatizadas-2026-12-29.log`</span></div></div>
       </label>
       <label class="checklist-item " id="label_chk_4_2">
         <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_2"  onchange="toggleItem('chk_4_2', 4)">
-        <div class="item-content"><span class="item-bold">Estabilidad y bajo consumo en ejecución prolongada</span><span>Dejar RustNood abierto 15+ minutos con la pestaña de Procesos agrupados activa; verificar memoria estable (sin fugas en <code>history</code> ni <code>recent</code> buffers) y CPU baja en reposo.</span><div class="item-meta"><span class="tag sev-media">Media</span></div></div>
+        <div class="item-content"><span class="item-bold">Estabilidad y bajo consumo en ejecución prolongada</span><span>Dejar RustNood abierto 15+ minutos con la pestaña de Procesos agrupados activa; verificar memoria estable (sin fugas en <code>history</code> ni <code>recent</code> buffers) y CPU baja en reposo.</span><div class="item-meta"><span class="tag sev-media">Media</span> <span class="tag tag-evid">📎 (requiere observación manual en GUI durante 15+ minutos)</span></div></div>
       </label>
-      <label class="checklist-item " id="label_chk_4_3">
-        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_3"  onchange="toggleItem('chk_4_3', 4)">
-        <div class="item-content"><span class="item-bold">Modo <code>--headless</code> operativo en servidor/consola</span><span>Ejecutar <code>rustnood.exe --headless --ticks 5</code> en terminal y confirmar salida limpia, métricas legibles y código de salida <code>0</code>.</span><div class="item-meta"><span class="tag sev-media">Media</span></div></div>
+      <label class="checklist-item item-checked" id="label_chk_4_3">
+        <input type="checkbox" class="chk-item" data-cat="4" id="chk_4_3" checked onchange="toggleItem('chk_4_3', 4)">
+        <div class="item-content"><span class="item-bold">Modo <code>--headless</code> operativo en servidor/consola</span><span>Ejecutar <code>rustnood.exe --headless --ticks 5</code> en terminal y confirmar salida limpia, métricas legibles y código de salida <code>0</code>.</span><div class="item-meta"><span class="tag sev-media">Media</span> <span class="tag tag-evid">📎 `qa/nfr-caja-negra/evidencia/headless-5-ticks-2026-12-29.log` (5 ticks completos, salida limpia, exit code `0`)</span></div></div>
       </label></div>
   </div>
   <div class="signature-grid">
@@ -207,7 +207,7 @@ code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px}
   </div>
 </div>
 <script>
-const total=19;let checked=0;
+const total=19;let checked=16;
 function toggleItem(id,cat){
   const chk=document.getElementById(id);document.getElementById('label_'+id).classList.toggle('item-checked',chk.checked);
   checked+=chk.checked?1:-1;

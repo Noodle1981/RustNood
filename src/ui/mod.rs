@@ -1,6 +1,12 @@
+pub mod alerts_view;
 pub mod app;
 pub mod charts;
 pub mod firewall_view;
 pub mod icons;
+pub mod lan_topology;
 pub mod lan_view;
+pub mod performance_view;
+pub mod processes_view;
+pub mod settings_view;
 pub mod theme;
+pub mod widgets;

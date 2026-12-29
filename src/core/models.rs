@@ -1,7 +1,9 @@
 use crate::agent_bridge::schema::SecurityEvent;
+pub use crate::core::lan_models::{
+    DropLogStatus, FirewallDropEvent, LanDevice, LanScanState, UiCommand,
+};
 use crate::guardian::firewall_advisor::FirewallReport;
 use crate::guardian::ports_db::RiskLevel;
-use crate::storage::db::DeviceTrust;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
@@ -29,25 +31,10 @@ pub struct NetworkHealth {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ExposureKind {
-    /// Solo escucha en 127.0.0.1 / ::1
     LocalOnly,
-    /// Escucha en 0.0.0.0 / :: (expuesto a toda la red)
     ExposedAllInterfaces,
-    /// Conexión saliente hacia una IP externa o de red local
     ExternalOutbound,
-    /// Socket escuchando en una IP específica de interfaz
     ExternalInbound,
-}
-
-impl ExposureKind {
-    pub fn label(&self) -> &'static str {
-        match self {
-            ExposureKind::LocalOnly => "LOCAL",
-            ExposureKind::ExposedAllInterfaces => "EXPUESTO 0.0.0.0",
-            ExposureKind::ExternalOutbound => "EXTERNO",
-            ExposureKind::ExternalInbound => "INTERFAZ",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,7 +82,6 @@ pub struct ActiveConnection {
 }
 
 impl ActiveConnection {
-    /// Clave normalizada para whitelist persistente (ruta si existe, si no nombre).
     pub fn process_key(&self) -> String {
         if let Some(path) = &self.process_path {
             if !path.is_empty() {
@@ -108,7 +94,15 @@ impl ActiveConnection {
     pub fn is_closed_state(&self) -> bool {
         matches!(
             self.state.as_str(),
-            "TIMEWAIT" | "TIME_WAIT" | "CLOSEWAIT" | "CLOSE_WAIT" | "FINWAIT1" | "FINWAIT2" | "CLOSED" | "CLOSING" | "LASTACK"
+            "TIMEWAIT"
+                | "TIME_WAIT"
+                | "CLOSEWAIT"
+                | "CLOSE_WAIT"
+                | "FINWAIT1"
+                | "FINWAIT2"
+                | "CLOSED"
+                | "CLOSING"
+                | "LASTACK"
         )
     }
 
@@ -129,96 +123,16 @@ pub fn is_non_public_ip(ip: std::net::IpAddr) -> bool {
                 || v4.is_unspecified()
                 || v4.is_broadcast()
                 || v4.is_multicast()
-                || (v4.octets()[0] == 100 && (v4.octets()[1] & 0b1100_0000) == 64) // CGNAT 100.64/10
+                || (v4.octets()[0] == 100 && (v4.octets()[1] & 0b1100_0000) == 64)
         }
         std::net::IpAddr::V6(v6) => {
             v6.is_loopback()
                 || v6.is_unspecified()
                 || v6.is_multicast()
-                || ((v6.segments()[0] & 0xfe00) == 0xfc00) // ULA fc00::/7
-                || ((v6.segments()[0] & 0xffc0) == 0xfe80) // link-local fe80::/10
+                || ((v6.segments()[0] & 0xfe00) == 0xfc00)
+                || ((v6.segments()[0] & 0xffc0) == 0xfe80)
         }
     }
-}
-
-#[derive(Clone, Debug)]
-pub struct FirewallDropEvent {
-    pub timestamp: String,
-    pub src_ip: String,
-    pub dst_port: u16,
-    pub protocol: String,
-    pub service_name: String,
-    pub remote_info: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DropLogStatus {
-    Active { path: String },
-    FileNotFound { path: String },
-    PermissionDenied { path: String },
-}
-
-impl Default for DropLogStatus {
-    fn default() -> Self {
-        DropLogStatus::FileNotFound {
-            path: String::new(),
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub struct LanDevice {
-    pub device_id: String,
-    pub ip: String,
-    pub mac: Option<String>,
-    pub hostname: Option<String>,
-    pub vendor: Option<String>,
-    pub custom_name: Option<String>,
-    pub device_kind: String,
-    pub trust_state: DeviceTrust,
-    pub notes: String,
-    pub online: bool,
-    pub is_gateway: bool,
-    pub is_local_host: bool,
-    pub rtt_ms: Option<f64>,
-    pub open_ports: Vec<u16>,
-    pub first_seen: String,
-    pub last_seen: String,
-}
-
-impl LanDevice {
-    pub fn display_name(&self) -> String {
-        if let Some(ref custom) = self.custom_name {
-            if !custom.trim().is_empty() {
-                return custom.clone();
-            }
-        }
-        if self.is_gateway {
-            return "Router / Gateway".to_string();
-        }
-        if self.is_local_host {
-            return "Este equipo".to_string();
-        }
-        if let Some(ref host) = self.hostname {
-            if !host.trim().is_empty() {
-                return host.clone();
-            }
-        }
-        if let Some(ref vendor) = self.vendor {
-            return format!("Equipo {vendor}");
-        }
-        self.ip.clone()
-    }
-}
-
-#[derive(Clone, Debug, Default)]
-pub struct LanScanState {
-    pub devices: Vec<LanDevice>,
-    pub scanning: bool,
-    pub progress: f32,
-    pub subnet_cidr: String,
-    pub last_scan_mode: String,
-    pub last_scan_at: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -282,16 +196,6 @@ pub enum SecurityStatus {
     Alert,
 }
 
-impl SecurityStatus {
-    pub fn label(&self) -> &'static str {
-        match self {
-            SecurityStatus::Protected => "Protegido",
-            SecurityStatus::Attention => "Atención",
-            SecurityStatus::Alert => "Alerta",
-        }
-    }
-}
-
 #[derive(Clone, Debug)]
 pub struct AppSnapshot {
     pub network: NetworkHealth,
@@ -305,6 +209,7 @@ pub struct AppSnapshot {
     pub status: SecurityStatus,
     pub trusted_count: usize,
     pub exposed_count: usize,
+    #[allow(dead_code)]
     pub new_process_count: usize,
     pub strict_mode: bool,
     pub paused: bool,
@@ -313,7 +218,9 @@ pub struct AppSnapshot {
     pub exfil_sustain_secs: u64,
     pub event_log_path: String,
     pub db_path: String,
+    #[allow(dead_code)]
     pub last_updated: DateTime<Utc>,
+    #[allow(dead_code)]
     pub tick_count: u64,
 }
 
@@ -351,37 +258,6 @@ impl Default for AppSnapshot {
             tick_count: 0,
         }
     }
-}
-
-#[derive(Clone, Debug)]
-pub enum UiCommand {
-    TrustProcess {
-        process_key: String,
-        process_name: String,
-        process_path: Option<String>,
-        sha256: Option<String>,
-    },
-    ResetWhitelist,
-    SetStrictMode(bool),
-    TriggerIspLookup,
-    UpdateExfilConfig {
-        threshold_kbps: f64,
-        sustain_secs: u64,
-    },
-    SetPaused(bool),
-    RefreshArpLan,
-    TriggerActiveLanScan,
-    RegisterLanDevice {
-        device_id: String,
-        custom_name: Option<String>,
-        device_kind: String,
-        trust_state: DeviceTrust,
-        notes: String,
-    },
-    SaveSetting {
-        key: String,
-        value: String,
-    },
 }
 
 pub fn format_rate_bps(bps: f64) -> String {

@@ -1,4 +1,4 @@
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::{Duration, Instant};
 use surge_ping::{Client, Config, PingIdentifier, PingSequence};
 use tokio::net::TcpStream;
@@ -16,7 +16,7 @@ impl LatencyProbe {
     pub fn new(target: &str) -> Self {
         let target_ip: IpAddr = target
             .parse()
-            .unwrap_or_else(|_| "1.1.1.1".parse().expect("valid IP"));
+            .unwrap_or(IpAddr::V4(Ipv4Addr::new(1, 1, 1, 1)));
 
         // Si el SO bloquea ICMP raw sin privilegios, guardamos None y usamos fallback TCP.
         let icmp_client = Client::new(&Config::default()).ok();

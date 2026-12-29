@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub struct ActiveAlert {
+    #[allow(dead_code)]
     pub first_seen: DateTime<Utc>,
     pub last_seen: DateTime<Utc>,
     pub occurrences: u64,
@@ -85,6 +86,10 @@ impl GuardianEngine {
 
     pub fn trusted_count(&self) -> usize {
         self.whitelist.len()
+    }
+
+    pub fn has_trusted_hash(&self, process_key: &str) -> bool {
+        self.trusted_hashes.contains_key(&process_key.to_lowercase())
     }
 
     pub fn trust_process(&mut self, process_key: String, sha256: Option<String>) {
@@ -428,165 +433,5 @@ fn risk_to_severity(r: RiskLevel) -> Severity {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::guardian::firewall_advisor::FirewallProfileStatus;
-
-    fn make_conn(
-        name: &str,
-        local_addr: &str,
-        local_port: u16,
-        remote_ip: &str,
-        remote_port: u16,
-        exposure: ExposureKind,
-        direction: ConnDirection,
-    ) -> ActiveConnection {
-        ActiveConnection {
-            protocol: "TCP".to_string(),
-            local_addr: local_addr.to_string(),
-            local_port,
-            remote_ip: remote_ip.to_string(),
-            remote_port,
-            state: "ESTABLISHED".to_string(),
-            pid: Some(42),
-            process_name: name.to_string(),
-            process_path: Some(format!("C:\\test\\{name}")),
-            process_sha256: None,
-            exposure,
-            direction,
-            service_name: String::new(),
-            risk_level: RiskLevel::Info,
-            port_advice: String::new(),
-            firewall_protected: false,
-            remote_domain: None,
-            remote_country: None,
-            remote_org: None,
-            is_new_process: false,
-            is_trusted: false,
-        }
-    }
-
-    #[test]
-    fn stateful_dedup_suppresses_repeated_alerts_even_after_cooldown() {
-        let mut engine = GuardianEngine::new(60, 2048.0, 10);
-        let fw = FirewallReport::default();
-        let t0 = Instant::now();
-        let mut conns = vec![make_conn(
-            "svc.exe",
-            "0.0.0.0",
-            445,
-            "0.0.0.0",
-            0,
-            ExposureKind::ExposedAllInterfaces,
-            ConnDirection::Listening,
-        )];
-
-        let out1 = engine.evaluate(&mut conns, &fw, 0.0, t0);
-        assert_eq!(out1.emitted_events.len(), 1);
-        assert_eq!(out1.emitted_events[0].severity, Severity::Critical);
-        assert_eq!(
-            out1.emitted_events[0].service_name.as_deref(),
-            Some("SMB (Archivos Windows)")
-        );
-
-        // Incluso 120 segundos después no debe duplicar el evento JSON
-        let out2 = engine.evaluate(&mut conns, &fw, 0.0, t0 + Duration::from_secs(120));
-        assert!(out2.emitted_events.is_empty());
-        assert_eq!(out2.touched_alerts.len(), 1);
-        assert_eq!(out2.touched_alerts[0].1, 2);
-    }
-
-    #[test]
-    fn firewall_default_block_downgrades_unallowed_exposed_port_to_info() {
-        let mut engine = GuardianEngine::new(60, 2048.0, 10);
-        let fw = FirewallReport {
-            available: true,
-            platform_note: String::new(),
-            profiles: vec![FirewallProfileStatus {
-                name: "Público".to_string(),
-                enabled: true,
-                default_inbound_block: true,
-            }],
-            inbound_allow_rules: vec![],
-            orphan_rule_count: 0,
-            recommendations: vec![],
-        };
-        let mut conns = vec![make_conn(
-            "System (Kernel)",
-            "0.0.0.0",
-            445,
-            "0.0.0.0",
-            0,
-            ExposureKind::ExposedAllInterfaces,
-            ConnDirection::Listening,
-        )];
-
-        let out = engine.evaluate(&mut conns, &fw, 0.0, Instant::now());
-        assert!(conns[0].firewall_protected);
-        assert_eq!(conns[0].risk_level, RiskLevel::Info);
-        assert!(out.emitted_events.is_empty());
-    }
-
-    #[test]
-    fn detects_new_process_and_respects_trust() {
-        let mut engine = GuardianEngine::new(60, 2048.0, 10);
-        let fw = FirewallReport::default();
-        let t0 = Instant::now();
-        let mut base = vec![make_conn(
-            "browser.exe",
-            "192.168.1.10",
-            51000,
-            "1.1.1.1",
-            443,
-            ExposureKind::ExternalOutbound,
-            ConnDirection::Outbound,
-        )];
-        assert!(engine.evaluate(&mut base, &fw, 0.0, t0).emitted_events.is_empty());
-
-        let mut next = vec![make_conn(
-            "unknown.exe",
-            "192.168.1.10",
-            52000,
-            "93.184.216.34",
-            443,
-            ExposureKind::ExternalOutbound,
-            ConnDirection::Outbound,
-        )];
-        let out = engine.evaluate(&mut next, &fw, 0.0, t0 + Duration::from_secs(2));
-        assert_eq!(out.emitted_events.len(), 1);
-        assert_eq!(out.emitted_events[0].event_kind, EventKind::NewProcessConnection);
-        assert!(next[0].is_new_process);
-
-        engine.trust_process(next[0].process_key(), None);
-        next[0].is_new_process = false;
-        let out_after = engine.evaluate(&mut next, &fw, 0.0, t0 + Duration::from_secs(120));
-        assert!(out_after.emitted_events.is_empty());
-        assert!(next[0].is_trusted);
-    }
-
-    #[test]
-    fn triggers_exfiltration_only_after_sustained_duration() {
-        let mut engine = GuardianEngine::new(60, 1000.0, 10);
-        let fw = FirewallReport::default();
-        let t0 = Instant::now();
-        let mut conns = vec![make_conn(
-            "uploader.exe",
-            "192.168.1.10",
-            55000,
-            "198.51.100.5",
-            443,
-            ExposureKind::ExternalOutbound,
-            ConnDirection::Outbound,
-        )];
-        let upload_bps = 1500.0 * 1024.0;
-        assert!(engine.evaluate(&mut conns, &fw, upload_bps, t0).emitted_events.is_empty());
-        assert!(engine
-            .evaluate(&mut conns, &fw, upload_bps, t0 + Duration::from_secs(5))
-            .emitted_events
-            .is_empty());
-        let out = engine.evaluate(&mut conns, &fw, upload_bps, t0 + Duration::from_secs(11));
-        assert_eq!(out.emitted_events.len(), 1);
-        assert_eq!(out.emitted_events[0].event_kind, EventKind::ExfiltrationSpike);
-        assert_eq!(out.emitted_events[0].severity, Severity::Critical);
-    }
-}
+#[path = "engine_tests.rs"]
+mod tests;

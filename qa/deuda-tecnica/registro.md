@@ -7,11 +7,11 @@ Alcance vigente: ver `alcance.md` (y `alcance-release.md` para el release). Últ
 
 | ID | Sev. | Gate | Checklist | Área | Título | Regla | Detectado | Estado | Cierre | Tarea |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AUD-001 | Alta | 1 | 03-frontend-egui | UI | `src/ui/app.rs` supera umbral crítico (1428 lín > 700) | Modularidad UI egui | 2026-12-29 | Abierto | — | Extraer `processes_view.rs`, `performance_view.rs`, `alerts_view.rs`, `settings_view.rs` |
-| AUD-002 | Alta | 1 | 02-backend-rust | Motor | `src/main.rs` supera umbral crítico (791 lín > 550) | Separación de arranque y bucle Tokio | 2026-12-29 | Abierto | — | Extraer `run_engine_loop` a `src/core/engine_loop.rs` |
-| AUD-003 | Media | 1 | 04-base-de-datos-sqlite | Storage | `src/storage/db.rs` supera umbral crítico (666 lín > 650) | Repositorios cohesivos | 2026-12-29 | Abierto | — | Separar repositorios por entidad si sigue creciendo |
-| AUD-004 | Media | 1 | 02-backend-rust | Guardián | `ports_db.rs` (613 lín) y `engine.rs` (593 lín) sobre umbral crítico | Complejidad modular | 2026-12-29 | Abierto | — | Separar catálogo `KNOWN_PORTS` en `ports_catalog.rs` |
-| AUD-005 | Baja | 1 | 07-legacy-y-limpieza | Limpieza | `src/guardian/rules.rs` legado y 10 warnings `dead_code` | Cero código muerto / clippy limpio | 2026-12-29 | Abierto | — | Eliminar `rules.rs` obsoleto y limpiar warnings |
+| AUD-001 | Alta | 1 | 03-frontend-egui | UI | `src/ui/app.rs` supera umbral crítico (1428 lín > 700) | Modularidad UI egui | 2026-12-29 | Resuelto | 2026-12-29 | Extraídos `widgets.rs`, `processes_view.rs`, `performance_view.rs`, `alerts_view.rs`, `settings_view.rs` y `lan_topology.rs` (`app.rs` = 338 lín, 0 críticos en `src/ui/`) |
+| AUD-002 | Alta | 1 | 02-backend-rust | Motor | `src/main.rs` supera umbral crítico (791 lín > 550) | Separación de arranque y bucle Tokio | 2026-12-29 | Resuelto | 2026-12-29 | Extraído a `src/core/engine_loop.rs` y `src/core/cmd_handler.rs` (`main.rs` = 128 lín) |
+| AUD-003 | Media | 1 | 04-base-de-datos-sqlite | Storage | `src/storage/db.rs` supera umbral crítico (666 lín > 650) | Repositorios cohesivos | 2026-12-29 | Resuelto | 2026-12-29 | Dividido en `db.rs`, `records.rs`, `repos.rs` y `db_tests.rs` (0 críticos en `src/storage/`) |
+| AUD-004 | Media | 1 | 02-backend-rust | Guardián | `ports_db.rs` (613 lín) y `engine.rs` (593 lín) sobre umbral crítico | Complejidad modular | 2026-12-29 | Resuelto | 2026-12-29 | Separado en `ports_catalog.rs`, `ports_db.rs` (237 lín), `engine_tests.rs`, `firewall_recs.rs`, `arp.rs` y `lan_models.rs` (0 críticos) |
+| AUD-005 | Baja | 1 | 07-legacy-y-limpieza | Limpieza | `src/guardian/rules.rs` legado y 10 warnings `dead_code` | Cero código muerto / clippy limpio | 2026-12-29 | Resuelto | 2026-12-29 | Eliminado `rules.rs` obsoleto y 0 warnings en `cargo clippy --all-targets -- -D warnings` |
 | AUD-006 | Baja | 1 | 09-control-de-versiones | Git | Repositorio sin tags semánticos de versión (0 tags) | Etiquetado de releases | 2026-12-29 | Abierto | — | Crear tag `v0.2.0` al validar el release |
 
 ## Notas privadas para fases futuras (no se auditan hoy)

@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-29T23:16:08.812Z",
+  "generado": "2026-12-29T23:42:40.053Z",
   "proyecto": "RustNood",
   "categorias": [
     {
@@ -11,17 +11,31 @@
       "accion": "Extraer pestañas y widgets complejos en submódulos dentro de src/ui/ (ej. processes_view.rs, performance_view.rs)",
       "archivos": [
         {
-          "ruta": "src/ui/app.rs",
-          "nombre": "app.rs",
-          "lineas": 1428,
-          "estado": "critico",
+          "ruta": "src/ui/processes_view.rs",
+          "nombre": "processes_view.rs",
+          "lineas": 489,
+          "estado": "sobre-umbral",
           "accesoDatos": []
         },
         {
           "ruta": "src/ui/lan_view.rs",
           "nombre": "lan_view.rs",
-          "lineas": 555,
-          "estado": "sobre-umbral",
+          "lineas": 362,
+          "estado": "moderado",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/ui/app.rs",
+          "nombre": "app.rs",
+          "lineas": 338,
+          "estado": "moderado",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/ui/performance_view.rs",
+          "nombre": "performance_view.rs",
+          "lineas": 298,
+          "estado": "moderado",
           "accesoDatos": []
         },
         {
@@ -35,6 +49,34 @@
           "ruta": "src/ui/charts.rs",
           "nombre": "charts.rs",
           "lineas": 223,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/ui/lan_topology.rs",
+          "nombre": "lan_topology.rs",
+          "lineas": 176,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/ui/settings_view.rs",
+          "nombre": "settings_view.rs",
+          "lineas": 131,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/ui/widgets.rs",
+          "nombre": "widgets.rs",
+          "lineas": 129,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/ui/alerts_view.rs",
+          "nombre": "alerts_view.rs",
+          "lineas": 125,
           "estado": "optimo",
           "accesoDatos": []
         },
@@ -55,15 +97,15 @@
         {
           "ruta": "src/ui/mod.rs",
           "nombre": "mod.rs",
-          "lineas": 7,
+          "lineas": 13,
           "estado": "optimo",
           "accesoDatos": []
         }
       ],
       "resumen": {
-        "total": 7,
-        "sobreUmbral": 2,
-        "criticos": 1,
+        "total": 13,
+        "sobreUmbral": 1,
+        "criticos": 0,
         "accesoDatos": 0
       }
     },
@@ -76,45 +118,38 @@
       "accion": "Separar orquestación del loop principal y mantener todo el SQL encapsulado en src/storage/db.rs",
       "archivos": [
         {
-          "ruta": "src/main.rs",
-          "nombre": "main.rs",
-          "lineas": 791,
-          "estado": "critico",
-          "accesoDatos": []
-        },
-        {
-          "ruta": "src/guardian/ports_db.rs",
-          "nombre": "ports_db.rs",
-          "lineas": 613,
-          "estado": "critico",
+          "ruta": "src/core/engine_loop.rs",
+          "nombre": "engine_loop.rs",
+          "lineas": 465,
+          "estado": "sobre-umbral",
           "accesoDatos": []
         },
         {
           "ruta": "src/guardian/engine.rs",
           "nombre": "engine.rs",
-          "lineas": 593,
-          "estado": "critico",
+          "lineas": 438,
+          "estado": "sobre-umbral",
           "accesoDatos": []
         },
         {
           "ruta": "src/monitor/lan_scanner.rs",
           "nombre": "lan_scanner.rs",
-          "lineas": 493,
+          "lineas": 405,
+          "estado": "sobre-umbral",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/guardian/ports_catalog.rs",
+          "nombre": "ports_catalog.rs",
+          "lineas": 372,
           "estado": "sobre-umbral",
           "accesoDatos": []
         },
         {
           "ruta": "src/core/models.rs",
           "nombre": "models.rs",
-          "lineas": 439,
-          "estado": "sobre-umbral",
-          "accesoDatos": []
-        },
-        {
-          "ruta": "src/guardian/firewall_advisor.rs",
-          "nombre": "firewall_advisor.rs",
-          "lineas": 417,
-          "estado": "sobre-umbral",
+          "lineas": 315,
+          "estado": "moderado",
           "accesoDatos": []
         },
         {
@@ -132,9 +167,30 @@
           "accesoDatos": []
         },
         {
+          "ruta": "src/guardian/firewall_advisor.rs",
+          "nombre": "firewall_advisor.rs",
+          "lineas": 299,
+          "estado": "moderado",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/core/cmd_handler.rs",
+          "nombre": "cmd_handler.rs",
+          "lineas": 249,
+          "estado": "moderado",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/guardian/ports_db.rs",
+          "nombre": "ports_db.rs",
+          "lineas": 237,
+          "estado": "moderado",
+          "accesoDatos": []
+        },
+        {
           "ruta": "src/agent_bridge/schema.rs",
           "nombre": "schema.rs",
-          "lineas": 202,
+          "lineas": 203,
           "estado": "optimo",
           "accesoDatos": []
         },
@@ -153,9 +209,44 @@
           "accesoDatos": []
         },
         {
+          "ruta": "src/guardian/engine_tests.rs",
+          "nombre": "engine_tests.rs",
+          "lineas": 187,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
           "ruta": "src/monitor/oui_db.rs",
           "nombre": "oui_db.rs",
           "lineas": 157,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/main.rs",
+          "nombre": "main.rs",
+          "lineas": 134,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/guardian/firewall_recs.rs",
+          "nombre": "firewall_recs.rs",
+          "lineas": 117,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/core/lan_models.rs",
+          "nombre": "lan_models.rs",
+          "lineas": 115,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/monitor/arp.rs",
+          "nombre": "arp.rs",
+          "lineas": 92,
           "estado": "optimo",
           "accesoDatos": []
         },
@@ -181,23 +272,23 @@
           "accesoDatos": []
         },
         {
-          "ruta": "src/guardian/rules.rs",
-          "nombre": "rules.rs",
-          "lineas": 28,
-          "estado": "optimo",
-          "accesoDatos": []
-        },
-        {
           "ruta": "src/monitor/mod.rs",
           "nombre": "mod.rs",
-          "lineas": 8,
+          "lineas": 9,
           "estado": "optimo",
           "accesoDatos": []
         },
         {
           "ruta": "src/guardian/mod.rs",
           "nombre": "mod.rs",
-          "lineas": 5,
+          "lineas": 6,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/core/mod.rs",
+          "nombre": "mod.rs",
+          "lineas": 6,
           "estado": "optimo",
           "accesoDatos": []
         },
@@ -207,19 +298,12 @@
           "lineas": 3,
           "estado": "optimo",
           "accesoDatos": []
-        },
-        {
-          "ruta": "src/core/mod.rs",
-          "nombre": "mod.rs",
-          "lineas": 3,
-          "estado": "optimo",
-          "accesoDatos": []
         }
       ],
       "resumen": {
-        "total": 20,
-        "sobreUmbral": 6,
-        "criticos": 3,
+        "total": 26,
+        "sobreUmbral": 4,
+        "criticos": 0,
         "accesoDatos": 0
       }
     },
@@ -232,37 +316,58 @@
       "accion": "Dividir repositorios por entidad (devices_repo.rs, events_repo.rs, settings_repo.rs) si supera umbral",
       "archivos": [
         {
+          "ruta": "src/storage/repos.rs",
+          "nombre": "repos.rs",
+          "lineas": 239,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
           "ruta": "src/storage/db.rs",
           "nombre": "db.rs",
-          "lineas": 666,
-          "estado": "critico",
+          "lineas": 216,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/storage/db_tests.rs",
+          "nombre": "db_tests.rs",
+          "lineas": 129,
+          "estado": "optimo",
+          "accesoDatos": []
+        },
+        {
+          "ruta": "src/storage/records.rs",
+          "nombre": "records.rs",
+          "lineas": 98,
+          "estado": "optimo",
           "accesoDatos": []
         },
         {
           "ruta": "src/storage/mod.rs",
           "nombre": "mod.rs",
-          "lineas": 2,
+          "lineas": 4,
           "estado": "optimo",
           "accesoDatos": []
         }
       ],
       "resumen": {
-        "total": 2,
-        "sobreUmbral": 1,
-        "criticos": 1,
+        "total": 5,
+        "sobreUmbral": 0,
+        "criticos": 0,
         "accesoDatos": 0
       }
     }
   ],
   "versiones": {
-    "commitsTotales": 2,
-    "commitsAnalizados": 2,
+    "commitsTotales": 3,
+    "commitsAnalizados": 3,
     "porcentajeConvencional": 100,
     "noConvencionalesEjemplo": [],
     "tags": 0,
     "ultimoTag": null,
-    "ramaActual": "main",
-    "commitActual": "f70061c"
+    "ramaActual": "qa",
+    "commitActual": "ed6db60"
   },
   "documentacion": {
     "rutasDocs": [
