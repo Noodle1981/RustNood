@@ -114,10 +114,28 @@ pub fn handle_ui_command(cmd: UiCommand, ctx: &mut CmdContext<'_>) {
                 ctx.lan_state.progress = 0.02;
                 let lip = ctx.net_mon.local_ip().to_string();
                 let gip = ctx.net_mon.gateway_ip().to_string();
+                // Equipos que ya tienen hostname o alias guardado en SQLite no se vuelven a interrogar
+                let mut cached_ids = std::collections::HashSet::new();
+                for dev in ctx.stored_devices.iter() {
+                    let has_name = dev
+                        .custom_name
+                        .as_deref()
+                        .map(|s| !s.trim().is_empty())
+                        .unwrap_or(false)
+                        || dev
+                            .hostname
+                            .as_deref()
+                            .map(|s| !s.trim().is_empty())
+                            .unwrap_or(false);
+                    if has_name {
+                        cached_ids.insert(dev.device_id.clone());
+                        cached_ids.insert(format!("ip:{}", dev.last_ip));
+                    }
+                }
                 let ptx = ctx.lan_prog_tx.clone();
                 let rtx = ctx.lan_res_tx.clone();
                 tokio::spawn(async move {
-                    let hosts = scan_subnet_active(&lip, &gip, ptx).await;
+                    let hosts = scan_subnet_active(&lip, &gip, cached_ids, ptx).await;
                     let _ = rtx.send((hosts, "Escaneo Activo /24".to_string())).await;
                 });
             }

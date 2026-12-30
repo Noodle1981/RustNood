@@ -7,7 +7,6 @@ use crate::ui::performance_view::{draw_performance_tab, PerfCard};
 use crate::ui::processes_view::{draw_processes_tab, ProcessesViewState};
 use crate::ui::settings_view::{draw_settings_tab, SettingsDraft};
 use crate::ui::theme::{apply_theme, Palette, ThemeMode};
-use crate::ui::widgets::badge_pill;
 use eframe::egui::{self, CornerRadius, Margin, RichText, Stroke};
 use std::time::Duration;
 use tokio::sync::{mpsc, watch};
@@ -235,9 +234,24 @@ impl RustNoodApp {
             ui.painter().circle_filled(dot_rect.center(), 4.5, dot_color);
             ui.label(RichText::new(status_text).size(12.0).color(dot_color));
 
-            if snap.strict_mode {
-                ui.add_space(6.0);
-                badge_pill(ui, "100% PASIVO", p.accent_blue, p);
+            ui.add_space(6.0);
+            let (mode_lbl, mode_tip) = if snap.strict_mode {
+                (
+                    "🔒 100% PASIVO",
+                    "Modo Institucional Estricto activo (bloquea ISP, GeoIP y escaneo /24). Clic para cambiar a Modo Diagnóstico.",
+                )
+            } else {
+                (
+                    "🌐 MODO ACTIVO",
+                    "Modo Diagnóstico activo (permite ISP, GeoIP y escaneo /24). Clic para volver a Modo 100% Pasivo.",
+                )
+            };
+            if ui
+                .selectable_label(!snap.strict_mode, RichText::new(mode_lbl).size(11.0).strong())
+                .on_hover_text(mode_tip)
+                .clicked()
+            {
+                self.send_cmd(UiCommand::SetStrictMode(!snap.strict_mode));
             }
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

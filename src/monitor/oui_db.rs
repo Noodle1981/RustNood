@@ -69,6 +69,7 @@ const OUI_TABLE: &[(&str, &str)] = &[
     ("7C:B2:7D", "Intel"),
     ("A4:C4:94", "Intel"),
     ("D4:3D:7E", "Micro-Star (MSI)"),
+    ("D8:5E:D3", "Gigabyte (PC)"),
     ("00:E0:4C", "Realtek"),
     ("52:54:00", "QEMU / KVM"),
     ("00:0C:29", "VMware"),

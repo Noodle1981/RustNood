@@ -1,9 +1,10 @@
 use crate::core::models::LanDevice;
 pub use crate::monitor::arp::{read_arp_table_blocking, subnet_cidr_from_ip};
+use crate::monitor::lan_fingerprint::{discover_ssdp_names, resolve_host_name_waterfall};
 use crate::monitor::oui_db::{is_randomized_mac, lookup_vendor};
 use crate::storage::db::{DeviceTrust, KnownDeviceRecord};
 use chrono::Utc;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -20,10 +21,11 @@ pub struct DiscoveredHost {
 }
 
 /// Escaneo activo bajo demanda de la subred `/24` con concurrencia acotada.
-/// Envía avances de progreso (`0.0..=1.0`) por `progress_tx`.
+/// Omite consultas de fingerprinting para equipos que ya tienen nombre guardado en SQLite (`cached_ids`).
 pub async fn scan_subnet_active(
     local_ip_str: &str,
     gateway_ip_str: &str,
+    cached_ids: HashSet<String>,
     progress_tx: mpsc::Sender<f32>,
 ) -> Vec<DiscoveredHost> {
     let Some((local_v4, _)) = subnet_cidr_from_ip(local_ip_str) else {
@@ -32,89 +34,58 @@ pub async fn scan_subnet_active(
     let [a, b, c, _] = local_v4.octets();
     let gw_v4 = gateway_ip_str.parse::<Ipv4Addr>().ok();
 
-    let sem = Arc::new(Semaphore::new(48));
-    let mut handles = Vec::with_capacity(254);
+    // Lanzar 1 solo paquete multicast SSDP en paralelo al barrido
+    let ssdp_handle = tokio::spawn(discover_ssdp_names(650));
 
-    for last in 1u8..=254u8 {
-        let target = Ipv4Addr::new(a, b, c, last);
-        let permit_sem = Arc::clone(&sem);
-        let is_self = target == local_v4;
+    let sem = Arc::new(Semaphore::new(64));
 
-        handles.push(tokio::spawn(async move {
-            let _permit = permit_sem.acquire_owned().await.ok()?;
-            if is_self {
-                return Some(DiscoveredHost {
-                    ip: target,
-                    mac: None,
-                    hostname: None,
-                    rtt_ms: Some(0.1),
-                    open_ports: Vec::new(),
-                });
+    // Fase 0: Oleada rápida UDP (puerto 137) sobre los 254 hosts para forzar
+    // resolución ARP Capa 2 del kernel (descubre PCs con Firewall, Smart TVs y celulares Wi-Fi).
+    if let Ok(udp) = tokio::net::UdpSocket::bind("0.0.0.0:0").await {
+        for last in 1u8..=254u8 {
+            let target = Ipv4Addr::new(a, b, c, last);
+            if target == local_v4 {
+                continue;
             }
-
-            let t0 = Instant::now();
-            // 1. Intento de ping ICMP rápido (250ms)
-            let icmp_rtt = match tokio::time::timeout(
-                Duration::from_millis(260),
-                surge_ping::ping(IpAddr::V4(target), &[0u8; 8]),
-            )
-            .await
-            {
-                Ok(Ok((_, dur))) => Some(dur.as_secs_f64() * 1000.0),
-                _ => None,
-            };
-
-            // 2. Probing TCP liviano a puertos representativos (ayuda a despertar ARP e identificar tipo)
-            let probe_ports: &[u16] = &[80, 443, 445, 22, 8008, 9100, 62078];
-            let mut open_ports = Vec::new();
-            let mut tcp_responded = false;
-            for &port in probe_ports {
-                let addr = SocketAddr::new(IpAddr::V4(target), port);
-                match tokio::time::timeout(Duration::from_millis(140), TcpStream::connect(addr))
-                    .await
-                {
-                    Ok(Ok(_)) => {
-                        open_ports.push(port);
-                        tcp_responded = true;
-                    }
-                    Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => {
-                        // RST inmediato confirma que el host está vivo en la LAN
-                        tcp_responded = true;
-                    }
-                    _ => {}
-                }
-            }
-
-            if icmp_rtt.is_some() || tcp_responded {
-                let rtt = icmp_rtt.or_else(|| Some(t0.elapsed().as_secs_f64() * 1000.0));
-                Some(DiscoveredHost {
-                    ip: target,
-                    mac: None,
-                    hostname: None,
-                    rtt_ms: rtt,
-                    open_ports,
-                })
-            } else {
-                None
-            }
-        }));
-    }
-
-    let mut found: HashMap<Ipv4Addr, DiscoveredHost> = HashMap::new();
-    let total = handles.len() as f32;
-    for (idx, h) in handles.into_iter().enumerate() {
-        if let Ok(Some(host)) = h.await {
-            found.insert(host.ip, host);
-        }
-        if idx % 16 == 0 || idx + 1 == 254 {
-            let _ = progress_tx.try_send(((idx + 1) as f32 / total).min(0.95));
+            let _ = udp
+                .send_to(&[0u8], SocketAddr::new(IpAddr::V4(target), 137))
+                .await;
         }
     }
+    let _ = progress_tx.try_send(0.20);
 
-    // Re-leer tabla ARP del SO para obtener las MAC recién resueltas
+    // Esperar brevemente a que los equipos (incluyendo celulares Wi-Fi en reposo) respondan ARP
+    tokio::time::sleep(Duration::from_millis(650)).await;
+    let _ = progress_tx.try_send(0.45);
+
+    // Fuente de verdad en LAN: solo hosts que realmente respondieron ARP con MAC válida (+ este equipo y gateway)
     let arp_entries = tokio::task::spawn_blocking(read_arp_table_blocking)
         .await
         .unwrap_or_default();
+
+    let mut found: HashMap<Ipv4Addr, DiscoveredHost> = HashMap::new();
+    found.insert(
+        local_v4,
+        DiscoveredHost {
+            ip: local_v4,
+            mac: None,
+            hostname: None,
+            rtt_ms: Some(0.1),
+            open_ports: Vec::new(),
+        },
+    );
+    if let Some(gw) = gw_v4 {
+        found.insert(
+            gw,
+            DiscoveredHost {
+                ip: gw,
+                mac: None,
+                hostname: None,
+                rtt_ms: None,
+                open_ports: Vec::new(),
+            },
+        );
+    }
 
     for arp in arp_entries {
         if arp.ip.octets()[0..3] != [a, b, c] {
@@ -131,36 +102,84 @@ pub async fn scan_subnet_active(
                 open_ports: Vec::new(),
             });
     }
+    let _ = progress_tx.try_send(0.60);
 
-    // Asegurar que el gateway siempre figure si fue detectado
-    if let Some(gw) = gw_v4 {
-        found.entry(gw).or_insert_with(|| DiscoveredHost {
-            ip: gw,
-            mac: None,
-            hostname: None,
-            rtt_ms: None,
-            open_ports: Vec::new(),
-        });
-    }
-
-    // Resolver nombres locales (PTR / NetBIOS / mDNS del resolver del SO) en paralelo
-    let mut enriched = Vec::with_capacity(found.len());
-    let mut dns_handles = Vec::with_capacity(found.len());
+    // Fase 1: Probing TCP rápido + RTT SOLO contra los equipos reales que aparecieron en ARP
+    let probe_ports: &[u16] = &[80, 443, 445, 22, 8008, 8009, 9100, 62078];
+    let mut probe_handles = Vec::with_capacity(found.len());
     for (_, mut host) in found {
-        dns_handles.push(tokio::spawn(async move {
-            let ip_addr = IpAddr::V4(host.ip);
-            host.hostname = tokio::task::spawn_blocking(move || {
-                dns_lookup::lookup_addr(&ip_addr)
-                    .ok()
-                    .filter(|h| h != &ip_addr.to_string())
-            })
-            .await
-            .ok()
-            .flatten();
+        let permit_sem = Arc::clone(&sem);
+        let is_self = host.ip == local_v4;
+        probe_handles.push(tokio::spawn(async move {
+            if is_self {
+                return host;
+            }
+            let _permit = permit_sem.acquire_owned().await.ok();
+            let t0 = Instant::now();
+            let mut futs = Vec::with_capacity(probe_ports.len());
+            for &port in probe_ports {
+                let addr = SocketAddr::new(IpAddr::V4(host.ip), port);
+                futs.push(tokio::spawn(async move {
+                    let res =
+                        tokio::time::timeout(Duration::from_millis(220), TcpStream::connect(addr))
+                            .await;
+                    (port, res)
+                }));
+            }
+            let mut any_resp = false;
+            for f in futs {
+                if let Ok((port, res)) = f.await {
+                    match res {
+                        Ok(Ok(_)) => {
+                            host.open_ports.push(port);
+                            any_resp = true;
+                        }
+                        Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => {
+                            any_resp = true;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            if any_resp {
+                host.rtt_ms = Some(t0.elapsed().as_secs_f64() * 1000.0);
+            }
             host
         }));
     }
-    for h in dns_handles {
+
+    let mut found: HashMap<Ipv4Addr, DiscoveredHost> = HashMap::new();
+    for h in probe_handles {
+        if let Ok(host) = h.await {
+            found.insert(host.ip, host);
+        }
+    }
+    let _ = progress_tx.try_send(0.82);
+
+    // Recolectar nombres SSDP recibidos por multicast
+    let ssdp_names = ssdp_handle.await.unwrap_or_default();
+
+    // Cascada de identificación con corte rápido (solo para equipos sin nombre ya guardado en SQLite)
+    let mut enriched = Vec::with_capacity(found.len());
+    let mut fp_handles = Vec::with_capacity(found.len());
+    for (_, mut host) in found {
+        let already_cached = host
+            .mac
+            .as_ref()
+            .map(|m| cached_ids.contains(m))
+            .unwrap_or(false)
+            || cached_ids.contains(&format!("ip:{}", host.ip));
+        let ssdp_hint = ssdp_names.get(&host.ip).cloned();
+
+        fp_handles.push(tokio::spawn(async move {
+            if !already_cached {
+                host.hostname =
+                    resolve_host_name_waterfall(host.ip, &host.open_ports, ssdp_hint).await;
+            }
+            host
+        }));
+    }
+    for h in fp_handles {
         if let Ok(host) = h.await {
             enriched.push(host);
         }

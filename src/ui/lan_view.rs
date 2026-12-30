@@ -56,7 +56,7 @@ pub fn draw_lan_tab(
         }
         if snap.strict_mode {
             scan_btn.on_disabled_hover_text(
-                "Desactivá el Modo Institucional Estricto en Configuración para habilitar el escaneo activo /24.",
+                "Activa 'MODO ACTIVO' en la barra superior (o en Configuración) para escanear toda la subred /24.",
             );
         }
 
