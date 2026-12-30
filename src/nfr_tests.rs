@@ -308,6 +308,7 @@ fn nfr_13_and_14_firewall_non_admin_and_false_positive_reduction() {
             enabled: true,
             default_inbound_block: true,
         }],
+        all_rules: vec![],
         inbound_allow_rules: vec![],
         orphan_rule_count: 0,
         recommendations: vec![],

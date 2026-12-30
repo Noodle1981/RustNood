@@ -75,6 +75,7 @@ fn firewall_default_block_downgrades_unallowed_exposed_port_to_info() {
             enabled: true,
             default_inbound_block: true,
         }],
+        all_rules: vec![],
         inbound_allow_rules: vec![],
         orphan_rule_count: 0,
         recommendations: vec![],

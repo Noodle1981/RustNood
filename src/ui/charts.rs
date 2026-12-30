@@ -202,21 +202,17 @@ fn draw_dashed_series(
 ) {
     let n = series.len() as f32;
     let step_x = rect.width() / (n - 1.0);
-    let stroke = Stroke::new(1.4, color);
+    let stroke = Stroke::new(1.5, color);
 
-    let mut prev: Option<Pos2> = None;
+    let mut pts = Vec::with_capacity(series.len());
     for (i, &val) in series.iter().enumerate() {
         let ratio = (val / safe_max).clamp(0.0, 1.0) as f32;
-        let curr = Pos2::new(
+        pts.push(Pos2::new(
             rect.left() + i as f32 * step_x,
             rect.bottom() - ratio * (rect.height() - 2.0) - 1.0,
-        );
-        if let Some(p) = prev {
-            // Segmento punteado alternado para distinguir Envío (TX) sobre Recepción (RX)
-            if i % 2 == 0 {
-                painter.line_segment([p, curr], stroke);
-            }
-        }
-        prev = Some(curr);
+        ));
     }
+
+    // Línea punteada real por distancia en píxeles (dibuja ambos lados de cada pico sin saltarse muestras)
+    painter.add(egui::Shape::dashed_line(&pts, stroke, 5.0, 3.5));
 }

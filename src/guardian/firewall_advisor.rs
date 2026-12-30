@@ -26,6 +26,7 @@ pub struct FirewallReport {
     pub available: bool,
     pub platform_note: String,
     pub profiles: Vec<FirewallProfileStatus>,
+    pub all_rules: Vec<FirewallRuleInfo>,
     pub inbound_allow_rules: Vec<FirewallRuleInfo>,
     pub orphan_rule_count: usize,
     pub recommendations: Vec<FirewallRecommendation>,
@@ -74,8 +75,9 @@ impl FirewallReport {
     }
 }
 
-/// Parsea una regla de Firewall de Windows en formato del Registro (`v2.31|Action=Allow|...`).
-pub fn parse_windows_firewall_rule(key_name: &str, raw: &str) -> Option<FirewallRuleInfo> {
+/// Parsea una regla de Firewall de Windows en formato del Registro (`v2.31|Action=Allow|...`),
+/// conservando reglas Permitidas y Denegadas, Entrantes y Salientes, Activas e Inactivas.
+pub fn parse_windows_firewall_rule_any(key_name: &str, raw: &str) -> Option<FirewallRuleInfo> {
     let mut action = "";
     let mut active = false;
     let mut dir = "";
@@ -99,11 +101,12 @@ pub fn parse_windows_firewall_rule(key_name: &str, raw: &str) -> Option<Firewall
         }
     }
 
-    let is_inbound = dir.eq_ignore_ascii_case("In");
-    let is_allow = action.eq_ignore_ascii_case("Allow");
-    if !active || !is_inbound || !is_allow {
+    if action.is_empty() || dir.is_empty() {
         return None;
     }
+
+    let is_inbound = dir.eq_ignore_ascii_case("In");
+    let is_allow = action.eq_ignore_ascii_case("Allow");
 
     let protocol = match proto_num {
         "6" => "TCP".to_string(),
@@ -131,6 +134,13 @@ pub fn parse_windows_firewall_rule(key_name: &str, raw: &str) -> Option<Firewall
         is_allow,
         is_orphan,
     })
+}
+
+/// Parsea solo reglas activas `Inbound Allow` (compatibilidad con tests y auditoría).
+#[cfg(test)]
+pub fn parse_windows_firewall_rule(key_name: &str, raw: &str) -> Option<FirewallRuleInfo> {
+    parse_windows_firewall_rule_any(key_name, raw)
+        .filter(|r| r.active && r.is_inbound && r.is_allow)
 }
 
 fn expand_win_env_vars(path: &str) -> String {
@@ -192,19 +202,34 @@ pub fn read_firewall_report() -> FirewallReport {
         }
     }
 
-    let mut inbound_allow_rules = Vec::new();
+    let mut all_rules = Vec::new();
     if let Ok(rules_key) = hklm.open_subkey(format!("{base}\\FirewallRules")) {
         for (name, val) in rules_key.enum_values().flatten() {
             let raw_opt = String::from_utf8(val.bytes)
                 .ok()
                 .or_else(|| rules_key.get_value::<String, _>(&name).ok());
             if let Some(raw) = raw_opt {
-                if let Some(parsed) = parse_windows_firewall_rule(&name, &raw) {
-                    inbound_allow_rules.push(parsed);
+                if let Some(parsed) = parse_windows_firewall_rule_any(&name, &raw) {
+                    all_rules.push(parsed);
                 }
             }
         }
     }
+
+    // Ordenar: activas primero, luego denegadas/permitidas, luego alfabético
+    all_rules.sort_by(|a, b| {
+        b.active
+            .cmp(&a.active)
+            .then_with(|| a.is_allow.cmp(&b.is_allow))
+            .then_with(|| b.is_inbound.cmp(&a.is_inbound))
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+
+    let inbound_allow_rules: Vec<FirewallRuleInfo> = all_rules
+        .iter()
+        .filter(|r| r.active && r.is_inbound && r.is_allow)
+        .cloned()
+        .collect();
 
     let orphan_rule_count = inbound_allow_rules.iter().filter(|r| r.is_orphan).count();
     let recommendations = build_recommendations(&profiles, &inbound_allow_rules);
@@ -212,10 +237,12 @@ pub fn read_firewall_report() -> FirewallReport {
     FirewallReport {
         available: !profiles.is_empty(),
         platform_note: format!(
-            "Lectura nativa desde Registro de Windows (sin permisos de Admin) · {} reglas Inbound Allow activas",
-            inbound_allow_rules.len()
+            "Registro de Windows (sin Admin) · {} reglas totales ({} activas)",
+            all_rules.len(),
+            all_rules.iter().filter(|r| r.active).count()
         ),
         profiles,
+        all_rules,
         inbound_allow_rules,
         orphan_rule_count,
         recommendations,
@@ -244,6 +271,7 @@ pub fn read_firewall_report() -> FirewallReport {
             "Lectura pasiva desde /etc/ufw/ufw.conf".to_string()
         },
         profiles,
+        all_rules: Vec::new(),
         inbound_allow_rules: Vec::new(),
         orphan_rule_count: 0,
         recommendations,
@@ -287,6 +315,7 @@ mod tests {
                 enabled: true,
                 default_inbound_block: true,
             }],
+            all_rules: vec![parsed.clone()],
             inbound_allow_rules: vec![parsed],
             orphan_rule_count: 1,
             recommendations: vec![],

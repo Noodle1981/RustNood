@@ -1,6 +1,6 @@
 use crate::core::models::{format_rate_bps, AppSnapshot, SecurityStatus, UiCommand};
 use crate::ui::alerts_view::draw_alerts_tab;
-use crate::ui::firewall_view::draw_firewall_tab;
+use crate::ui::firewall_view::{draw_firewall_tab, FirewallViewState};
 use crate::ui::icons::{draw_nav_icon, NavIcon};
 use crate::ui::lan_view::{draw_lan_tab, LanViewState};
 use crate::ui::performance_view::{draw_performance_tab, PerfCard};
@@ -47,6 +47,7 @@ pub struct RustNoodApp {
     active_perf_card: PerfCard,
     processes_state: ProcessesViewState,
     lan_state: LanViewState,
+    firewall_state: FirewallViewState,
     settings_draft: SettingsDraft,
     selected_event_id: Option<String>,
     copied_feedback_until: Option<f64>,
@@ -71,6 +72,7 @@ impl RustNoodApp {
             active_perf_card: PerfCard::Network,
             processes_state: ProcessesViewState::new(prefs.group_processes, prefs.hide_closed_conns),
             lan_state: LanViewState::default(),
+            firewall_state: FirewallViewState::default(),
             settings_draft: SettingsDraft::default(),
             selected_event_id: None,
             copied_feedback_until: None,
@@ -324,7 +326,13 @@ impl eframe::App for RustNoodApp {
                         draw_lan_tab(ui, &snap, &mut self.lan_state, &p, &send);
                     }
                     NavTab::Firewall => {
-                        draw_firewall_tab(ui, &snap, &mut self.copied_feedback_until, &p);
+                        draw_firewall_tab(
+                            ui,
+                            &snap,
+                            &mut self.firewall_state,
+                            &mut self.copied_feedback_until,
+                            &p,
+                        );
                     }
                     NavTab::Alerts => {
                         draw_alerts_tab(
